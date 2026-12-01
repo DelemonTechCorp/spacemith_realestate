@@ -1,0 +1,1687 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{# meta_title / meta_description / canonical / robots / og_image come from the
+   `thegrounds` view context (same as Kore, Greenwoods and Palm Springs).
+   Values to set in the view:
+     seo_title:        The Grounds by Aldar Dubai – Villas, Townhouses, Prices & Payment Plan
+     meta_title:       The Grounds by Aldar Dubai | Villas & Townhouses
+     meta_description: Explore The Grounds by Aldar near Dubai Silicon Oasis. Discover premium villas, townhouses, prices, payment plans, floor plans and EOI registration.
+     og_description:   Discover The Grounds by Aldar, an upcoming vitality-focused residential community near Dubai Silicon Oasis, offering premium villas, townhouses, landscaped green spaces, modern amenities and long-term investment opportunities within Dubai's emerging residential growth corridor.
+     canonical:        https://spacesmith.ae/the-grounds-by-aldar/
+
+   Images used in /static/img/  (all .webp, compress to ~150 KB each):
+     groundsbyaldarhero.webp          1920 x 1080   hero background
+     groundsbyaldarabout.webp         1200 x 800    overview section
+     groundsbyaldarmasterplan.webp    1600 x 1200   masterplan section
+   Every image slot has a dark-green fallback, so a missing file never breaks the layout. #}
+
+{% block body_class %}has-hero{% endblock %}
+
+{% block schema %}
+{{ block.super }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Residence",
+  "name": "The Grounds by Aldar",
+  "description": "The Grounds by Aldar is an upcoming vitality-focused residential community near Dubai Silicon Oasis, developed by Aldar Properties in partnership with Dubai Holding, offering 3 and 4-bedroom townhouses, 4-bedroom twin villas and 3 and 4-bedroom standalone villas.",
+  "url": "{{ canonical }}",
+  "address": { "@type": "PostalAddress", "addressLocality": "Dubai Silicon Oasis", "addressRegion": "Dubai", "addressCountry": "AE" },
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Central green park and neighbourhood parks", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "18 km of walking tracks and 12 km of cycle tracks", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Two signature clubhouses with gym, pool and spinning room", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Sports courts, skate parks and climbing walls", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Hospital and two schools", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "60+ retail and dining outlets", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Meditation spaces, night trails and moon gardens", "value": true }
+  ],
+  "developer": { "@type": "Organization", "name": "Aldar Properties" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is The Grounds by Aldar?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The Grounds is an upcoming vitality-focused residential community near Dubai Silicon Oasis, offering three and four-bedroom townhouses, four-bedroom twin villas and three and four-bedroom standalone villas." }
+    },
+    {
+      "@type": "Question",
+      "name": "What are The Grounds by Aldar prices and payment plan?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The indicative starting price is AED 2.65 million for a 3-bedroom townhouse, with a 60/40 payment plan and just 5% down payment. Final pricing and the full payment schedule are subject to official developer confirmation." }
+    },
+    {
+      "@type": "Question",
+      "name": "Where is The Grounds by Aldar located?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The development is planned near Dubai Silicon Oasis, International City Phase 2 and Dubai International Academic City." }
+    },
+    {
+      "@type": "Question",
+      "name": "How many homes are in The Grounds and which unit types are offered?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The first phase includes 1,081 homes: 3-bedroom townhouses, 4-bedroom townhouses, 4-bedroom twin villas, and 3 and 4-bedroom standalone villas." }
+    },
+    {
+      "@type": "Question",
+      "name": "What amenities will The Grounds by Aldar offer?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Planned amenities include a hospital, two schools, 60+ retail and dining outlets, a central green park, neighbourhood parks, 18 km of walking tracks, 12 km of cycle tracks, sports courts, skate parks, climbing walls, two signature clubhouses with gym and pool, meditation spaces, night trails and moon gardens." }
+    },
+    {
+      "@type": "Question",
+      "name": "When will The Grounds by Aldar launch and be completed?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The launch is expected in December 2026, with an indicative handover timeline of Q4 2030." }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I get The Grounds by Aldar brochure PDF and floor plans?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Contact Spacesmith to register your interest and receive the official brochure, floor plans, payment plan and availability details once released." }
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block preload %}
+<link rel="preload" as="image"
+      href="{% static 'img/groundsbyaldarhero.webp' %}"
+      type="image/webp"
+      fetchpriority="high">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================================================================
+     SHARED STYLES  (section scaffolding used by every block below)
+     ================================================================ -->
+<style>
+  .tgr-sec { position: relative; padding-block: 4.5rem; overflow: hidden; }
+  .tgr-sec > .container-page { position: relative; z-index: 1; }
+  .tgr-sec--light { background: #FAF8F3; }
+  .tgr-sec--sand  { background: #F7F3EB; }
+  .tgr-sec--white { background: #fff; }
+  .tgr-sec--sage  { background: #EFF4EC; }
+  .tgr-sec--dark  { background: var(--primary); color: var(--cream); }
+  .tgr-sec--deep  { background: var(--primary-dark); color: var(--cream); }
+  @media (max-width: 640px) { .tgr-sec { padding-block: 3rem; } }
+
+  .tgr-sec .section-title { margin-top: 0; max-width: 40rem; overflow-wrap: break-word; }
+  .tgr-sec--dark .section-title, .tgr-sec--deep .section-title { color: var(--cream); }
+
+  .tgr-lede {
+    margin: .75rem 0 0; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.4; color: var(--primary-light);
+  }
+  .tgr-sec--dark .tgr-lede, .tgr-sec--deep .tgr-lede { color: var(--gold-light); }
+
+  .tgr-p { margin: 1rem 0 0; max-width: 38rem; font-size: 1rem; line-height: 1.8; color: var(--muted-foreground); }
+  .tgr-p--lead { font-size: 1.0625rem; color: var(--foreground); }
+  .tgr-sec--dark .tgr-p, .tgr-sec--deep .tgr-p { color: rgba(246,242,233,.86); }
+  .tgr-sec--dark .tgr-p--lead, .tgr-sec--deep .tgr-p--lead { color: var(--cream); }
+
+  .tgr-note { margin: 1rem 0 0; font-size: .8125rem; font-style: italic; line-height: 1.6; color: var(--muted-foreground); }
+  .tgr-sec--dark .tgr-note, .tgr-sec--deep .tgr-note { color: rgba(246,242,233,.68); }
+
+  .tgr-cols { display: grid; gap: 2.5rem 4rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) { .tgr-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .tgr-cta-row { margin-top: 2rem; }
+  .tgr-sec .btn-gold { white-space: normal; text-align: center; line-height: 1.3; }
+  @media (max-width: 640px) { .tgr-cta-row .btn-gold { width: 100%; box-sizing: border-box; } }
+
+  .tgr-ico { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tgr-ticks { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .75rem; }
+  .tgr-ticks li { display: flex; align-items: flex-start; gap: .75rem; font-size: 1rem; line-height: 1.5; color: var(--foreground); }
+  .tgr-ticks svg {
+    flex-shrink: 0; margin-top: .1rem; width: 1.375rem; height: 1.375rem; padding: .25rem; border-radius: 9999px;
+    background: #fff; color: var(--primary-light); box-shadow: inset 0 0 0 1px #D5E2D1;
+    fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .tgr-chips { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tgr-chips li {
+    display: inline-flex; align-items: center; padding: .45rem .95rem; border-radius: 9999px;
+    font-size: .875rem; font-weight: 500; line-height: 1.3; color: var(--primary);
+    background: #fff; border: 1px solid #D5E2D1;
+  }
+</style>
+
+
+<!-- ================================================================
+     1. HERO
+     ================================================================ -->
+<style>
+  .tgr-hero {
+    position: relative; display: flex; align-items: center; overflow: hidden;
+    background: var(--primary);
+    min-height: 82vh; min-height: 82svh;
+    padding-top: calc(var(--nav-height) + 4.5rem); padding-bottom: 3.5rem;
+  }
+  .tgr-hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,.65), transparent);
+  }
+  .tgr-hero__bg { position: absolute; inset: 0; z-index: 0; }
+  .tgr-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .tgr-hero__scrim {
+    position: absolute; inset: 0; z-index: 1;
+    background:
+      linear-gradient(90deg, rgba(10,42,32,.90) 0%, rgba(10,42,32,.68) 48%, rgba(10,42,32,.30) 100%),
+      linear-gradient(180deg, rgba(10,42,32,.25) 0%, rgba(10,42,32,0) 30%, rgba(10,42,32,.55) 100%);
+  }
+  .tgr-hero__glow {
+    position: absolute; inset: -10%; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(50% 55% at 92% 4%, rgba(255,214,130,.26), transparent 70%),
+      radial-gradient(60% 40% at 12% 108%, rgba(143,176,138,.16), transparent 70%);
+    mix-blend-mode: screen;
+    animation: tgrGlow 14s ease-in-out infinite alternate;
+  }
+  @keyframes tgrGlow {
+    0%   { transform: translate3d(0,0,0); opacity: .8; }
+    100% { transform: translate3d(-2%,1.5%,0); opacity: 1; }
+  }
+
+  .tgr-hero__inner {
+    position: relative; z-index: 2; width: 100%;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center;
+  }
+  @media (min-width: 1024px) { .tgr-hero__inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; } }
+
+  .tgr-hero__eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-bottom: 1.5rem; }
+  .tgr-hero__developer { font-size: .875rem; letter-spacing: .04em; color: rgba(246,242,233,.8); }
+
+  .tgr-hero__title { max-width: 40rem; margin: 0; }
+  .tgr-hero__title-main {
+    display: block; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.04; letter-spacing: -.01em; color: var(--cream);
+  }
+  .tgr-hero__title-sub {
+    display: block; margin-top: .875rem; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.3; color: var(--gold-light);
+  }
+  .tgr-hero__lead {
+    margin-top: 1.5rem; max-width: 35rem;
+    font-size: clamp(.9375rem, 1.8vw, 1.0625rem); line-height: 1.8; color: rgba(246,242,233,.9);
+  }
+
+  .tgr-hero__facts { margin: 1.75rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tgr-hero__facts li {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .875rem; font-weight: 500; line-height: 1.25; color: var(--cream);
+    border: 1px solid rgba(212,175,55,.45); border-radius: 9999px;
+    padding: .5rem 1rem; background: rgba(10,42,32,.45);
+  }
+  .tgr-hero__facts svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--gold); }
+  .tgr-hero__cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .875rem; }
+
+  .tgr-hero__card {
+    width: 100%; max-width: 25rem; margin-inline: auto; padding: 1.75rem;
+    background: rgba(10,42,32,.55); border: 1px solid rgba(246,242,233,.18); border-radius: .75rem;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow-elegant);
+  }
+  @media (min-width: 1024px) { .tgr-hero__card { margin-inline: auto 0; } }
+  .tgr-hero__card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .tgr-hero__card-head p { margin: 0; font-size: .9375rem; font-weight: 600; letter-spacing: .02em; color: var(--gold); }
+  .tgr-hero__card-head span {
+    font-size: .75rem; color: rgba(246,242,233,.8);
+    border: 1px solid rgba(246,242,233,.3); border-radius: 9999px; padding: .25rem .75rem;
+  }
+  .tgr-hero__card-list { list-style: none; margin: 1.125rem 0 0; padding: 0; display: grid; gap: .75rem; }
+  .tgr-hero__card-list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding-bottom: .75rem; border-bottom: 1px solid rgba(246,242,233,.14);
+  }
+  .tgr-hero__card-list li span:first-child { font-size: .875rem; color: rgba(246,242,233,.72); flex-shrink: 0; }
+  .tgr-hero__card-list li span:last-child { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; color: var(--cream); text-align: right; }
+  .tgr-hero__card-list li.is-price span:last-child { font-size: 1.75rem; font-weight: 700; color: var(--gold); }
+  .tgr-hero__card-cta { margin-top: 1.5rem; width: 100%; }
+  .tgr-hero__note { margin: .875rem 0 0; font-size: .75rem; line-height: 1.5; color: rgba(246,242,233,.68); text-align: center; }
+
+  @media (max-width: 640px) {
+    .tgr-hero { min-height: auto; padding-top: calc(var(--nav-height) + 2.5rem); padding-bottom: 2.5rem; }
+    .tgr-hero__scrim { background: linear-gradient(180deg, rgba(10,42,32,.74) 0%, rgba(10,42,32,.86) 55%, rgba(10,42,32,.92) 100%); }
+    .tgr-hero__eyebrow-row { margin-bottom: 1rem; }
+    .tgr-hero__cta { flex-direction: column; }
+    .tgr-hero__cta .btn-gold, .tgr-hero__cta .btn-line { width: 100%; justify-content: center; }
+    .tgr-hero__facts li { font-size: .8125rem; padding: .45rem .875rem; }
+  }
+  @media (max-width: 420px) { .tgr-hero__card { padding: 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) { .tgr-hero__glow { animation: none; } }
+</style>
+
+<section class="tgr-hero" aria-labelledby="tgr-hero-title">
+
+  <div class="tgr-hero__bg">
+    <img src="{% static 'img/groundsbyaldarhero.webp' %}"
+         alt="The Grounds by Aldar villas and townhouses near Dubai Silicon Oasis"
+         width="1920" height="1080" fetchpriority="high" decoding="async">
+  </div>
+  <div class="tgr-hero__scrim"></div>
+  <div class="tgr-hero__glow" aria-hidden="true"></div>
+
+  <div class="container-page tgr-hero__inner">
+
+    <div>
+      <div class="tgr-hero__eyebrow-row">
+        <span class="badge">Pre-Launch</span>
+        <span class="tgr-hero__developer">By Aldar with Dubai Holding</span>
+      </div>
+
+      <h1 class="tgr-hero__title" id="tgr-hero-title">
+        <span class="tgr-hero__title-main">The Grounds by Aldar</span>
+        <span class="tgr-hero__title-sub">Dubai&rsquo;s First Vitality Community &ndash; Premium Villas and Townhouses</span>
+      </h1>
+
+      <p class="tgr-hero__lead">
+        An upcoming vitality-focused community near Dubai Silicon Oasis, bringing together contemporary
+        architecture, wellness and outdoor living, and everyday convenience for families, professionals and investors.
+      </p>
+
+      <ul class="tgr-hero__facts" aria-label="The Grounds by Aldar key facts">
+        <li>
+          <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M3 21V11l3-2 3 2v10M9 21V11l3-2 3 2v10M15 21V11l3-2 3 2v10"/></svg>
+          3 &amp; 4 bedroom townhouses
+        </li>
+        <li>
+          <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v11h14V10M10 21v-6h4v6"/></svg>
+          Twin villas &amp; standalone villas
+        </li>
+        <li>
+          <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          Near Dubai Silicon Oasis
+        </li>
+      </ul>
+
+      <div class="tgr-hero__cta">
+        <a href="#enquiry" class="btn-gold">
+          Register Your Interest
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="tel:+{{ phone_number|default:'971556399212' }}" class="btn-line">Call an advisor</a>
+      </div>
+    </div>
+
+    <div class="tgr-hero__card reveal" data-delay="120">
+      <div class="tgr-hero__card-head">
+        <p>Project snapshot</p>
+        <span>Pre-Launch</span>
+      </div>
+
+      <ul class="tgr-hero__card-list">
+        <li class="is-price"><span>Starting price</span><span>AED 2.65M*</span></li>
+        <li><span>Payment plan</span><span>60/40*</span></li>
+        <li><span>Down payment</span><span>Just 5%*</span></li>
+        <li><span>Bedrooms</span><span>3 &amp; 4 BR</span></li>
+        <li><span>Homes (first phase)</span><span>1,081</span></li>
+        <li><span>Expected launch</span><span>December 2026</span></li>
+        <li><span>Indicative handover</span><span>Q4 2030</span></li>
+      </ul>
+
+      <a href="#enquiry" class="btn-gold tgr-hero__card-cta">Request brochure &amp; floor plans</a>
+      <p class="tgr-hero__note">*Indicative project information, subject to official developer confirmation.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     2. PROJECT OVERVIEW  (+ masterplan at a glance)
+     ================================================================ -->
+<style>
+  .tgr-about .tgr-cols { align-items: center; }
+  .tgr-glance {
+    padding: 2rem; background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem;
+    box-shadow: 0 24px 50px -36px rgba(10,42,32,.35);
+  }
+  .tgr-glance__title { margin: 0 0 .5rem; font-size: .9375rem; font-weight: 600; color: var(--primary-light); }
+  .tgr-glance__row { padding-block: 1.25rem; border-bottom: 1px solid #ECE6D9; }
+  .tgr-glance__row:last-child { border-bottom: 0; padding-bottom: .25rem; }
+  .tgr-glance__pre { display: block; font-size: .8125rem; color: var(--muted-foreground); }
+  .tgr-glance__num { display: block; font-family: var(--font-display); font-weight: 600; line-height: 1.05; font-size: clamp(2.25rem, 4vw, 3rem); color: var(--primary); }
+  .tgr-glance__label { display: block; margin-top: .125rem; font-size: .9375rem; color: var(--muted-foreground); }
+  @media (max-width: 420px) { .tgr-glance { padding: 1.5rem 1.25rem; } }
+
+  .tgr-about__side { display: grid; gap: 1.5rem; }
+  .tgr-about__media {
+    position: relative; margin: 0; overflow: hidden; border-radius: .75rem;
+    aspect-ratio: 3 / 2; background: var(--primary); box-shadow: var(--shadow-elegant);
+  }
+  .tgr-about__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tgr-about__badge {
+    position: absolute; left: 1rem; top: 1rem; display: flex; align-items: center; gap: .5rem;
+    padding: .625rem 1rem; border-radius: .5rem; background: var(--primary);
+    font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: rgba(246,242,233,.92);
+  }
+  .tgr-about__badge svg { width: 1rem; height: 1rem; color: #8FB08A; flex-shrink: 0; }
+</style>
+
+<section class="tgr-sec tgr-sec--light tgr-about" id="about" aria-labelledby="tgr-about-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div>
+        <h2 class="section-title" id="tgr-about-title">The Grounds by Aldar &ndash; Premium Villas and Townhouses in Dubai</h2>
+
+        <!-- featured-snippet answer: keep this wording tight, it is the direct answer to "What is The Grounds by Aldar?" -->
+        <p class="tgr-p tgr-p--lead">
+          The Grounds by Aldar is an upcoming residential community near Dubai Silicon Oasis and Dubai
+          International Academic City, offering three and four-bedroom townhouses, twin villas and standalone
+          villas. Designed around wellness and active living, the development has an indicative starting price
+          of AED 2.65 million.
+        </p>
+        <p class="tgr-p">
+          Developed by Aldar Properties in partnership with Dubai Holding, this new community spans a
+          4 million sq. m. masterplan that brings homes, shops and workspaces together with green open spaces
+          for residents to enjoy every day. It is designed for families, professionals and investors seeking a
+          balanced lifestyle in Dubai.
+        </p>
+        <p class="tgr-p">
+          Positioned near established educational institutions, technology districts and future transport
+          infrastructure, The Grounds presents an opportunity to participate in the long-term development of one
+          of Dubai&rsquo;s emerging residential corridors.
+        </p>
+
+        <div class="tgr-cta-row">
+          <a href="#residences" class="btn-gold">
+            Explore the residences
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="tgr-about__side">
+      <figure class="tgr-about__media">
+        <img src="{% static 'img/groundsbyaldarabout.webp' %}"
+             alt="The Grounds by Aldar family homes and landscaped community near Dubai Silicon Oasis"
+             width="1200" height="800" loading="lazy" decoding="async">
+        <figcaption class="tgr-about__badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg>
+          <span>Vitality Community</span>
+        </figcaption>
+      </figure>
+      <aside class="tgr-glance" aria-label="The Grounds masterplan at a glance">
+        <p class="tgr-glance__title">The masterplan at a glance</p>
+        <div class="tgr-glance__row">
+          <span class="tgr-glance__pre">first phase</span>
+          <span class="tgr-glance__num">1,081</span>
+          <span class="tgr-glance__label">homes</span>
+        </div>
+        <div class="tgr-glance__row">
+          <span class="tgr-glance__pre">approximately</span>
+          <span class="tgr-glance__num">4 million</span>
+          <span class="tgr-glance__label">square metres community</span>
+        </div>
+        <div class="tgr-glance__row">
+          <span class="tgr-glance__num">Vitality</span>
+          <span class="tgr-glance__label">community concept</span>
+        </div>
+      </aside>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     3. KEY PROJECT DETAILS  (table)
+     ================================================================ -->
+<style>
+  .tgr-facts::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(50% 60% at 0% 0%, rgba(143,176,138,.16), transparent 65%),
+      radial-gradient(40% 50% at 100% 100%, rgba(212,175,55,.08), transparent 65%);
+  }
+  .tgr-facts__head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem;
+    padding-bottom: 2rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(246,242,233,.12);
+  }
+  .tgr-facts__table { width: 100%; border-collapse: collapse; }
+  .tgr-facts__table caption { text-align: left; padding-bottom: .75rem; font-size: .8125rem; color: rgba(246,242,233,.6); }
+  .tgr-facts__table th, .tgr-facts__table td {
+    padding: 1rem 1.25rem; text-align: left; vertical-align: top;
+    border-bottom: 1px solid rgba(246,242,233,.12); line-height: 1.5;
+  }
+  .tgr-facts__table th { width: 34%; font-size: .875rem; font-weight: 500; color: rgba(246,242,233,.7); }
+  .tgr-facts__table td { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; color: var(--cream); }
+  .tgr-facts__table tr.is-accent td { color: var(--gold); font-weight: 700; }
+  .tgr-facts__table tbody tr:nth-child(odd) { background: rgba(246,242,233,.04); }
+  .tgr-facts__foot { margin: 1.25rem 0 0; font-size: .8125rem; color: rgba(246,242,233,.68); }
+  @media (max-width: 640px) {
+    .tgr-facts__head { padding-bottom: 1.5rem; }
+    .tgr-facts__head .btn-gold { width: 100%; box-sizing: border-box; }
+    .tgr-facts__table th, .tgr-facts__table td { padding: .875rem .75rem; }
+    .tgr-facts__table th { width: 40%; font-size: .8125rem; }
+    .tgr-facts__table td { font-size: 1.0625rem; }
+  }
+</style>
+
+<section class="tgr-sec tgr-sec--dark tgr-facts" id="highlights" aria-labelledby="tgr-facts-title">
+  <div class="container-page">
+
+    <div class="tgr-facts__head">
+      <h2 class="section-title" id="tgr-facts-title">The Grounds by Aldar &ndash; Key Project Details</h2>
+      <a href="#enquiry" class="btn-gold">
+        Request project details
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <table class="tgr-facts__table">
+      <caption>Project information and details</caption>
+      <tbody>
+        <tr><th scope="row">Project name</th><td>The Grounds by Aldar</td></tr>
+        <tr><th scope="row">Developer</th><td>Aldar Properties</td></tr>
+        <tr><th scope="row">Development partner</th><td>Dubai Holding</td></tr>
+        <tr><th scope="row">Location</th><td>Near Dubai Silicon Oasis</td></tr>
+        <tr><th scope="row">Property types</th><td>Townhouses, twin villas and standalone villas</td></tr>
+        <tr><th scope="row">Bedrooms</th><td>3 and 4 bedrooms</td></tr>
+        <tr class="is-accent"><th scope="row">Starting price</th><td>AED 2.65 million* (3-bedroom townhouse)</td></tr>
+        <tr><th scope="row">Payment plan</th><td>60/40*</td></tr>
+        <tr><th scope="row">Down payment</th><td>Just 5%*</td></tr>
+        <tr><th scope="row">Total residences</th><td>1,081 homes in the first phase</td></tr>
+        <tr><th scope="row">Community area</th><td>Approximately 4 million sq. m.</td></tr>
+        <tr><th scope="row">Ownership</th><td>Expected freehold</td></tr>
+        <tr><th scope="row">Launch date</th><td>Expected December 2026</td></tr>
+        <tr><th scope="row">Handover date</th><td>Indicative Q4 2030</td></tr>
+        <tr><th scope="row">Community concept</th><td>Vitality community</td></tr>
+        <tr><th scope="row">Project status</th><td>Pre-launch</td></tr>
+      </tbody>
+    </table>
+
+    <p class="tgr-facts__foot">*Indicative project information is subject to official developer confirmation.</p>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     4. PRICES & PAYMENT PLAN
+     ================================================================ -->
+<style>
+  .tgr-pay::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(55% 70% at 100% 100%, rgba(143,176,138,.16), transparent 60%);
+  }
+  .tgr-pay__panel {
+    padding: 2rem; background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem;
+    box-shadow: 0 24px 50px -36px rgba(10,42,32,.35);
+  }
+  .tgr-pay__label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin: 0 0 1rem; font-size: .9375rem; color: var(--muted-foreground); }
+  .tgr-pay__label strong { font-family: var(--font-display); font-size: 2.25rem; font-weight: 600; line-height: 1; color: var(--primary); }
+  .tgr-pay__tag { font-size: .8125rem; font-weight: 500; color: #8A6D1E; background: #FBF4DF; border: 1px solid #F0E2B6; border-radius: 9999px; padding: .25rem .75rem; }
+
+  /* only the 5% down payment and the 60/40 structure are known; the milestone schedule is shown as "to be confirmed" */
+  .tgr-pay__bar { display: grid; grid-template-columns: minmax(3rem, 5fr) 95fr; gap: 3px; height: 3rem; border-radius: 9999px; overflow: hidden; }
+  .tgr-pay__seg { display: flex; align-items: center; justify-content: center; min-width: 0; font-family: var(--font-display); font-weight: 600; line-height: 1; white-space: nowrap; }
+  .tgr-pay__seg--book { background: var(--gold); color: var(--ink); font-size: .9375rem; }
+  .tgr-pay__seg--rest { background: #E3EBE0; color: var(--primary); font-size: .9375rem; font-weight: 500; }
+
+  .tgr-pay__ms { margin: 1.5rem 0 0; padding: 0; display: grid; }
+  .tgr-pay__ms > div {
+    display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; align-items: baseline;
+    padding-block: .875rem; border-top: 1px solid #ECE6D9;
+  }
+  .tgr-pay__ms dt { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.1; color: var(--primary); }
+  .tgr-pay__ms dd { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--muted-foreground); }
+  .tgr-pay__ms > div:nth-child(1) dt { color: #9A7B1B; }
+  .tgr-pay__cta { margin-top: 1.5rem; width: 100%; box-sizing: border-box; }
+  .tgr-pay__panel .tgr-note { text-align: center; }
+  @media (max-width: 640px) { .tgr-pay__panel { padding: 1.5rem 1.25rem; } .tgr-pay__ms > div { grid-template-columns: 4rem minmax(0, 1fr); } }
+</style>
+
+<section class="tgr-sec tgr-sec--sand tgr-pay" id="payment-plan" aria-labelledby="tgr-pay-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div>
+        <h2 class="section-title" id="tgr-pay-title">The Grounds by Aldar Prices and Payment Plan</h2>
+        <p class="tgr-p tgr-p--lead">
+          The Grounds by Aldar prices are expected to position the development competitively within Dubai&rsquo;s
+          premium family housing market. With an indicative starting price of AED 2.65 million for a 3-bedroom
+          townhouse, the project could attract buyers seeking spacious homes near expanding employment and
+          educational districts.
+        </p>
+        <p class="tgr-p">
+          The anticipated 60/40 payment plan is expected to provide buyers with phased financial commitments
+          throughout the development period, starting with just 5% down payment.
+        </p>
+        <ul class="tgr-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>60/40 payment plan</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Just 5% down payment</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Construction-stage instalments per the final payment schedule</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unit-specific pricing upon the official launch</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Flexible purchasing considerations for investors and end users</li>
+        </ul>
+        <p class="tgr-p">
+          The complete payment plan and booking requirements will be available following the developer&rsquo;s
+          official announcement.
+        </p>
+      </div>
+
+      <div class="tgr-pay__panel">
+        <p class="tgr-pay__label"><span><strong>AED 2.65M*</strong>&nbsp; starting price</span><span class="tgr-pay__tag">Indicative</span></p>
+
+        <div class="tgr-pay__bar" role="img" aria-label="Expected 5% down payment on a 60/40 payment plan; the remaining schedule is to be confirmed by the developer">
+          <div class="tgr-pay__seg tgr-pay__seg--book">5%</div>
+          <div class="tgr-pay__seg tgr-pay__seg--rest">60/40 plan &middot; schedule to be confirmed</div>
+        </div>
+
+        <dl class="tgr-pay__ms">
+          <div><dt>5%</dt><dd>Down payment</dd></div>
+          <div><dt>60/40</dt><dd>Payment plan structure</dd></div>
+          <div><dt>TBC</dt><dd>Instalment milestones per the final payment schedule</dd></div>
+          <div><dt>Q4 2030</dt><dd>Indicative handover</dd></div>
+        </dl>
+
+        <a href="#enquiry" class="btn-gold tgr-pay__cta">
+          Get the official payment plan
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <p class="tgr-note">*Indicative, subject to official developer confirmation.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     5. RESIDENCES  (townhouses, twin villas, standalone villas + unit table)
+     ================================================================ -->
+<style>
+    .tgr-res__head { display: grid; gap: 1rem; align-items: end; }
+  .tgr-res__head .section-title,
+  .tgr-res__head .tgr-p--lead { max-width: none; margin: 0; }
+  @media (min-width: 900px) {
+    .tgr-res__head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 4rem; }
+  }
+
+  .tgr-types__head { display: grid; gap: .5rem; align-items: end; margin-top: 3rem; }
+  .tgr-types__head .tgr-types__title,
+  .tgr-types__head .tgr-types__intro { margin: 0; max-width: none; }
+  @media (min-width: 900px) {
+    .tgr-types__head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 4rem; }
+  }
+
+  .tgr-res__grid { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; }
+  @media (min-width: 900px) { .tgr-res__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+
+  .tgr-coll {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem;
+    box-shadow: 0 24px 50px -38px rgba(10,42,32,.4);
+  }
+  .tgr-coll__top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+    padding: 1.5rem; background: var(--primary); color: var(--cream);
+  }
+  .tgr-coll--twin .tgr-coll__top { background: var(--primary-light); }
+  .tgr-coll--villa .tgr-coll__top { background: var(--primary-dark); }
+  .tgr-coll__beds { font-family: var(--font-display); font-size: clamp(2.5rem, 4.5vw, 3.25rem); font-weight: 500; line-height: 1; color: var(--gold-light); }
+  .tgr-coll__beds small { display: block; margin-top: .375rem; font-family: var(--font-body); font-size: .875rem; font-weight: 500; color: rgba(246,242,233,.92); }
+  .tgr-coll__name { font-family: var(--font-display); font-size: 1.375rem; font-weight: 500; line-height: 1.15; text-align: right; color: var(--cream); }
+
+  .tgr-coll__body { display: flex; flex-direction: column; flex: 1; padding: 1.5rem; }
+  .tgr-coll__title { margin: 0; font-family: var(--font-display); font-size: 1.4375rem; font-weight: 600; line-height: 1.2; color: var(--primary); }
+  .tgr-coll__body .tgr-p { max-width: none; font-size: .9375rem; }
+  .tgr-coll__body .tgr-chips { margin-top: auto; padding-top: 1.25rem; }
+  .tgr-coll__body .tgr-chips li { background: #EEF3EC; }
+
+  .tgr-types__title { margin: 3rem 0 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; color: var(--primary); }
+  .tgr-types__intro { margin: .5rem 0 0; max-width: 40rem; font-size: 1rem; line-height: 1.7; color: var(--muted-foreground); }
+  .tgr-cmp.tgr-cmp--types { min-width: 46rem; }
+  .tgr-cmp.tgr-cmp--types tbody td:nth-child(2) { background: transparent; color: inherit; font-weight: inherit; }
+  .tgr-cmp.tgr-cmp--types tbody td:last-child { color: var(--primary); font-weight: 600; }
+
+  .tgr-res__foot { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .tgr-res__foot .tgr-note { margin: 0; max-width: 36rem; }
+  @media (max-width: 640px) {
+    .tgr-coll__top, .tgr-coll__body { padding: 1.25rem; }
+    .tgr-res__foot .btn-gold { width: 100%; box-sizing: border-box; }
+  }
+</style>
+
+<section class="tgr-sec tgr-sec--white" id="residences" aria-labelledby="tgr-res-title">
+  <div class="container-page">
+
+    <div class="tgr-res__head">
+      <h2 class="section-title" id="tgr-res-title">The Grounds by Aldar Townhouses and Villas for Sale</h2>
+      <p class="tgr-p tgr-p--lead">
+        The first phase of 1,081 homes is expected to offer multiple residential configurations designed around
+        modern family requirements, privacy and functional living.
+      </p>
+    </div>
+
+    <div class="tgr-res__grid">
+
+      <article class="tgr-coll">
+        <div class="tgr-coll__top">
+          <div class="tgr-coll__beds">3 &amp; 4<small>bedrooms</small></div>
+          <div class="tgr-coll__name">Townhouses</div>
+        </div>
+        <div class="tgr-coll__body">
+          <h3 class="tgr-coll__title">3 and 4-Bedroom Townhouses</h3>
+          <p class="tgr-p">Buyers exploring The Grounds by Aldar townhouses for sale can expect contemporary family homes within a connected residential environment, with the 3-bedroom townhouse starting from AED 2.65 million.</p>
+          <p class="tgr-p">A 3-bedroom townhouse may particularly appeal to young families, professionals and investors seeking practical residential spaces with access to community facilities.</p>
+          <ul class="tgr-chips" aria-label="Townhouse highlights">
+            <li>Family homes</li><li>Connected community</li><li>Practical layouts</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tgr-coll tgr-coll--twin">
+        <div class="tgr-coll__top">
+          <div class="tgr-coll__beds">4<small>bedrooms</small></div>
+          <div class="tgr-coll__name">Twin Villas</div>
+        </div>
+        <div class="tgr-coll__body">
+          <h3 class="tgr-coll__title">4-Bedroom Twin Villas</h3>
+          <p class="tgr-p">Twin villas offer an alternative between traditional townhouses and detached residences, with prices starting from AED 4.5 million.</p>
+          <p class="tgr-p">These homes are intended to provide additional space and privacy while maintaining a connected neighbourhood experience.</p>
+          <ul class="tgr-chips" aria-label="Twin villa highlights">
+            <li>More space</li><li>Added privacy</li><li>Connected neighbourhood</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tgr-coll tgr-coll--villa">
+        <div class="tgr-coll__top">
+          <div class="tgr-coll__beds">3 &amp; 4<small>bedrooms</small></div>
+          <div class="tgr-coll__name">Standalone Villas</div>
+        </div>
+        <div class="tgr-coll__body">
+          <h3 class="tgr-coll__title">3 and 4-Bedroom Standalone Villas</h3>
+          <p class="tgr-p">The Grounds by Aldar villas for sale are expected to cater to buyers prioritising privacy, spacious interiors and premium residential living, with average prices of around AED 4.2 million to AED 5 million.</p>
+          <p class="tgr-p">A 4-bedroom villa could be particularly suitable for growing families and homeowners seeking a long-term residential address.</p>
+          <ul class="tgr-chips" aria-label="Standalone villa highlights">
+            <li>Privacy</li><li>Spacious interiors</li><li>Long-term home</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+
+        <div class="tgr-types__head">
+      <h3 class="tgr-types__title">Unit Types, Sizes and Starting Prices</h3>
+      <p class="tgr-types__intro">Indicative first-phase unit mix, average built-up areas and plot sizes for The Grounds by Aldar.</p>
+    </div>
+    <div class="tgr-cmp__wrap">
+      <table class="tgr-cmp tgr-cmp--types">
+        <caption class="sr-only">The Grounds by Aldar unit types, sizes and prices</caption>
+        <thead>
+          <tr><th scope="col">Unit type</th><th scope="col">Homes</th><th scope="col">Avg. built-up area</th><th scope="col">Plot size</th><th scope="col">Price (AED)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">3-bed townhouse</th><td>634</td><td>2,121 sq. ft.</td><td>1,615 sq. ft.</td><td>From 2.65 million</td></tr>
+          <tr><th scope="row">4-bed townhouse</th><td>312</td><td>2,642 sq. ft.</td><td>2,368 sq. ft.</td><td>From 3.40 million</td></tr>
+          <tr><th scope="row">4-bed twin villa</th><td>96</td><td>3,232 sq. ft.</td><td>2,971 sq. ft.</td><td>From 4.5 million</td></tr>
+          <tr><th scope="row">3-bed standalone villa</th><td>18</td><td>3,039 sq. ft.</td><td>3,466 sq. ft.</td><td>Average 4.2 million</td></tr>
+          <tr><th scope="row">4-bed standalone villa</th><td>21</td><td>3,553 sq. ft.</td><td>3,961 sq. ft.</td><td>Average 5 million</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tgr-cmp__hint">Swipe sideways to see the full table.</p>
+
+    <div class="tgr-res__foot">
+      <p class="tgr-note">Unit mix, sizes, prices and availability are indicative and should be verified using the developer&rsquo;s official documentation.</p>
+      <a href="#enquiry" class="btn-gold">
+        Request floor plans &amp; availability
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     6. FLOOR PLANS & BROCHURE
+     (blurred floor-plan preview cards are kept below, commented out, ready to re-enable
+      once thegrounds-fp-*.webp images exist)
+     ================================================================ -->
+<style>
+  .tgr-fp__panel { padding: 2rem; background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem; }
+  .tgr-fp__panel h3 { margin: 0; font-family: var(--font-display); font-size: 1.625rem; font-weight: 600; color: var(--primary); }
+  .tgr-fp__panel .tgr-ticks { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .tgr-fp__panel .tgr-ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tgr-fp__panel .tgr-ticks li { font-size: 1rem; font-weight: 500; color: var(--primary); }
+  @media (max-width: 640px) { .tgr-fp__panel { padding: 1.5rem 1.25rem; } }
+
+  .tgr-fpv__grid { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 768px) { .tgr-fpv__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tgr-fpv__card { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem; }
+  .tgr-fpv__img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--primary); }
+  .tgr-fpv__img img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(7px) saturate(.9); transform: scale(1.08); }
+  .tgr-fpv__img::after { content: ""; position: absolute; inset: 0; background: rgba(10,42,32,.35); }
+  .tgr-fpv__lock {
+    position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
+    color: var(--cream); font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 1rem;
+  }
+  .tgr-fpv__lock svg { width: 1.75rem; height: 1.75rem; color: var(--gold); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tgr-fpv__body { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.125rem 1.25rem; }
+  .tgr-fpv__body h3 { margin: 0; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
+  .tgr-fpv__body a { flex-shrink: 0; font-size: .875rem; font-weight: 600; color: var(--primary-light); }
+  .tgr-fpv__body a:hover { color: var(--primary); }
+</style>
+
+<section class="tgr-sec tgr-sec--light" id="floor-plans" aria-labelledby="tgr-fp-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div>
+        <h2 class="section-title" id="tgr-fp-title">The Grounds by Aldar Floor Plans and Brochure PDF</h2>
+        <p class="tgr-p tgr-p--lead">
+          The Grounds by Aldar floor plans are expected to reflect contemporary architecture, functional layouts
+          and a natural connection between indoor and outdoor living.
+        </p>
+        <p class="tgr-p">
+          Register your interest to receive The Grounds by Aldar brochure PDF, official floor plans, masterplan
+          and unit availability details once released.
+        </p>
+        <div class="tgr-cta-row">
+          <a href="#enquiry" class="btn-gold">
+            Request Brochure &amp; Floor Plans
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="tgr-fp__panel">
+        <h3>Buyers should consider</h3>
+        <ul class="tgr-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Built-up area and plot dimensions</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Spacious bedroom configurations</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Living and dining areas</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Private outdoor spaces</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Parking arrangements</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Storage and natural lighting</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Functional kitchen layouts</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Floor plan previews (disabled until images are ready)
+    <ul class="tgr-fpv__grid" aria-label="Floor plan previews">
+      <li class="tgr-fpv__card">
+        <div class="tgr-fpv__img">
+          <img src="{% static 'img/thegrounds-fp-townhouse.webp' %}" alt="" width="900" height="700" loading="lazy" decoding="async">
+          <div class="tgr-fpv__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Released on request</div>
+        </div>
+        <div class="tgr-fpv__body"><h3>Townhouse floor plans</h3><a href="#enquiry">Request &rarr;</a></div>
+      </li>
+      <li class="tgr-fpv__card">
+        <div class="tgr-fpv__img">
+          <img src="{% static 'img/thegrounds-fp-twin-villa.webp' %}" alt="" width="900" height="700" loading="lazy" decoding="async">
+          <div class="tgr-fpv__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Released on request</div>
+        </div>
+        <div class="tgr-fpv__body"><h3>Twin villa floor plans</h3><a href="#enquiry">Request &rarr;</a></div>
+      </li>
+      <li class="tgr-fpv__card">
+        <div class="tgr-fpv__img">
+          <img src="{% static 'img/thegrounds-fp-villa.webp' %}" alt="" width="900" height="700" loading="lazy" decoding="async">
+          <div class="tgr-fpv__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Released on request</div>
+        </div>
+        <div class="tgr-fpv__body"><h3>Standalone villa floor plans</h3><a href="#enquiry">Request &rarr;</a></div>
+      </li>
+    </ul>
+    -->
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     7. LOCATION & CONNECTIVITY
+     ================================================================ -->
+<style>
+  .tgr-loc::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(50% 60% at 100% 0%, rgba(143,176,138,.18), transparent 65%),
+      radial-gradient(40% 50% at 0% 100%, rgba(212,175,55,.07), transparent 65%);
+  }
+  .tgr-loc .tgr-cols { align-items: stretch; }
+  .tgr-loc__copy { display: flex; flex-direction: column; justify-content: center; }
+
+  .tgr-loc__map {
+    position: relative; min-height: 20rem; overflow: hidden;
+    border: 1px solid rgba(246,242,233,.14); border-radius: .75rem; background: rgba(246,242,233,.04);
+  }
+  .tgr-loc__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .tgr-loc__maplink {
+    position: absolute; left: .75rem; bottom: .75rem; z-index: 1;
+    display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 9999px;
+    background: var(--primary); color: var(--cream); border: 1px solid rgba(212,175,55,.5);
+    font-size: .8125rem; font-weight: 500; line-height: 1.2; text-decoration: none;
+  }
+  .tgr-loc__maplink:hover { color: var(--gold-light); }
+  .tgr-loc__maplink svg { width: .875rem; height: .875rem; color: var(--gold); }
+
+  .tgr-near { margin-top: 2.5rem; }
+  .tgr-near__title { margin: 0 0 1rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; color: var(--cream); }
+  .tgr-near__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px)  { .tgr-near__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .tgr-near__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tgr-near__item {
+    display: flex; align-items: center; gap: .75rem; padding: 1rem 1.125rem;
+    border: 1px solid rgba(246,242,233,.14); border-left: 3px solid var(--gold);
+    border-radius: var(--radius); background: rgba(246,242,233,.04);
+    font-size: .9375rem; line-height: 1.35; color: var(--cream);
+  }
+  .tgr-near__item svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: var(--gold); }
+
+  @media (max-width: 640px) {
+    .tgr-loc__map { min-height: 16rem; }
+    .tgr-near { margin-top: 2rem; }
+    .tgr-near__grid .tgr-near__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tgr-loc .btn-gold { width: 100%; box-sizing: border-box; }
+  }
+</style>
+
+<section class="tgr-sec tgr-sec--dark tgr-loc" id="location" aria-labelledby="tgr-loc-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div class="tgr-loc__copy">
+        <h2 class="section-title" id="tgr-loc-title">The Grounds by Aldar Location Map and Connectivity</h2>
+        <p class="tgr-p">
+          The Grounds by Aldar Dubai Silicon Oasis is positioned within an emerging residential corridor near
+          Dubai International Academic City and International City Phase 2.
+        </p>
+        <p class="tgr-p">
+          Its surrounding location provides access to established business districts, educational institutions
+          and major transportation networks. The development&rsquo;s strategic surroundings could benefit
+          residents seeking convenient access to employment centres, educational facilities and everyday
+          destinations.
+        </p>
+        <div class="tgr-cta-row">
+          <a href="#enquiry" class="btn-gold">
+            Get the location details
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="tgr-loc__map">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d57804.94249249442!2d55.355774402457904!3d25.108329258414674!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f63006627c05b%3A0x7e1a5033a5877b84!2sThe%20Grounds%20By%20Aldar!5e0!3m2!1sen!2sin!4v1796099173035!5m2!1sen!2sin"
+          width="600" height="450" style="border:0;" allowfullscreen loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          title="Map showing the area near Dubai Silicon Oasis where The Grounds by Aldar is planned"></iframe>
+        <a class="tgr-loc__maplink" href="https://maps.app.goo.gl/Xk2E3YM39YyxMQRH7" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          Open in Google Maps
+        </a>
+      </div>
+
+    </div>
+
+    <div class="tgr-near">
+      <h3 class="tgr-near__title">Nearby Destinations and Infrastructure</h3>
+      <ul class="tgr-near__grid">
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Dubai Silicon Oasis</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Dubai International Academic City</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l4-3v14M9 21V7l6-4v18M15 21V11l4 2v8"/></svg>International City</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Dragon Mart</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Nad Al Sheba</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 4M20 20 14 4M12 6v3M12 12v3M12 18v2"/></svg>Sheikh Mohammed Bin Zayed Road</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 4M20 20 14 4M12 6v3M12 12v3M12 18v2"/></svg>Dubai&ndash;Al Ain Road</li>
+        <li class="tgr-near__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4"/></svg>Future Dubai Metro Blue Line stations</li>
+      </ul>
+      <p class="tgr-note">The official location map and precise travel distances remain subject to confirmation.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     8. MASTER PLAN & COMMUNITY AMENITIES
+     ================================================================ -->
+<style>
+  .tgr-am__grid { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px)  { .tgr-am__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .tgr-am__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tgr-am__item {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .75rem;
+    padding: 1.125rem; background: #fff; border: 1px solid #E6E0D2; border-radius: var(--radius);
+    font-size: .9375rem; font-weight: 500; line-height: 1.4; color: var(--primary);
+  }
+  .tgr-am__item svg { width: 1.625rem; height: 1.625rem; color: var(--primary-light); stroke-width: 1.5; }
+
+  .tgr-am__stats { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-top: 2rem; }
+  @media (min-width: 480px) { .tgr-am__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 40rem; } }
+  .tgr-stat { padding: 1.5rem; background: var(--primary); border-radius: var(--radius); border-top: 3px solid var(--gold); color: var(--cream); }
+  .tgr-stat__pre { display: block; font-size: .8125rem; color: rgba(246,242,233,.72); }
+  .tgr-stat__num { display: block; font-family: var(--font-display); font-weight: 500; line-height: 1.05; font-size: clamp(2rem, 3.6vw, 2.75rem); color: var(--gold); }
+  .tgr-stat__label { margin: .375rem 0 0; font-size: .9375rem; color: rgba(246,242,233,.88); }
+
+  /* masterplan slot (right column) */
+  .tgr-mpcols { align-items: center; }
+  .tgr-mpcols .tgr-am__stats { max-width: none; }
+  .tgr-mp {
+    position: relative; margin: 0; overflow: hidden; border-radius: .75rem;
+    height: 550px; background: var(--primary); box-shadow: var(--shadow-elegant);
+  }
+  .tgr-mp__ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .375rem; padding: 1.5rem; text-align: center; color: var(--cream);
+    background: radial-gradient(60% 70% at 100% 0%, rgba(143,176,138,.22), transparent 65%), var(--primary);
+  }
+  .tgr-mp__ph svg { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; color: #8FB08A; opacity: .22; }
+  .tgr-mp__ph-title { position: relative; font-family: var(--font-display); font-size: 1.75rem; font-weight: 500; color: var(--gold-light); }
+  .tgr-mp__ph-sub { position: relative; font-size: .875rem; color: rgba(246,242,233,.78); }
+  .tgr-mp img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tgr-mp__link {
+    position: absolute; z-index: 2; right: .875rem; top: .875rem; display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem .875rem; border-radius: 9999px; background: rgba(10,42,32,.88); color: var(--cream);
+    border: 1px solid rgba(246,242,233,.25); font-size: .8125rem; font-weight: 600; line-height: 1.2;
+  }
+  .tgr-mp__link:hover { background: var(--primary-light); color: var(--cream); }
+  .tgr-mp__link svg { width: .85rem; height: .85rem; }
+  .tgr-mp__cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 1.5rem 1rem .75rem; font-size: .75rem; color: rgba(246,242,233,.85); background: linear-gradient(180deg, transparent, rgba(10,42,32,.8)); }
+  @media (max-width: 1023px) { .tgr-mp { height: auto; aspect-ratio: 16 / 10; } }
+</style>
+
+<section class="tgr-sec tgr-sec--sand" id="amenities" aria-labelledby="tgr-am-title">
+  <div class="container-page">
+
+    <div class="tgr-cols tgr-mpcols">
+
+      <!-- left: copy + stats -->
+      <div>
+        <h2 class="section-title" id="tgr-am-title">The Grounds Dubai Silicon Oasis Master Plan</h2>
+        <p class="tgr-p tgr-p--lead">
+          Designed around the concept of a vitality community, The Grounds aims to integrate residential living with
+          wellness, recreation and everyday convenience.
+        </p>
+        <p class="tgr-p">
+          The masterplan spans approximately 4 million square metres and brings homes, shops and workspaces
+          together with green open spaces for residents to enjoy every day. The first phase includes 1,081 homes,
+          supported by parks, active-living trails and community infrastructure.
+        </p>
+
+        <div class="tgr-am__stats">
+          <div class="tgr-stat">
+            <span class="tgr-stat__pre">First phase</span>
+            <span class="tgr-stat__num">1,081</span>
+            <p class="tgr-stat__label">planned homes</p>
+          </div>
+          <div class="tgr-stat">
+            <span class="tgr-stat__pre">Approximately</span>
+            <span class="tgr-stat__num">4 million</span>
+            <p class="tgr-stat__label">square metre community</p>
+          </div>
+          <div class="tgr-stat">
+            <span class="tgr-stat__pre">Alternative</span>
+            <span class="tgr-stat__num">18 km</span>
+            <p class="tgr-stat__label">of walking tracks</p>
+          </div>
+          <div class="tgr-stat">
+            <span class="tgr-stat__pre">Dedicated</span>
+            <span class="tgr-stat__num">12 km</span>
+            <p class="tgr-stat__label">of cycle tracks</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: masterplan image slot
+           Add static/img/groundsbyaldarmasterplan.webp (1600 x 1200). Until the file exists, the
+           green "released at launch" panel shows instead, and it disappears once the image loads. -->
+      <figure class="tgr-mp">
+        <div class="tgr-mp__ph">
+          <svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <path d="M20 250c40-50 110-60 160-30s100 15 140-25"/>
+            <path d="M10 215c50-60 130-70 190-35s110 10 150-35"/>
+            <path d="M20 175c60-70 150-80 210-45s100 5 140-45"/>
+            <path d="M40 135c60-65 140-75 190-45s75-5 100-45"/>
+            <path d="M70 95c55-55 120-65 165-40s70-5 95-40"/>
+          </svg>
+          <span class="tgr-mp__ph-title">Masterplan</span>
+          <span class="tgr-mp__ph-sub">Official layout released by Aldar at launch</span>
+        </div>
+        <img src="{% static 'img/groundsbyaldarmasterplan.webp' %}"
+             alt="The Grounds by Aldar masterplan near Dubai Silicon Oasis"
+             width="1600" height="1200" loading="lazy" decoding="async" onerror="this.remove()">
+        <a class="tgr-mp__link" href="#enquiry">
+          Request full masterplan
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <figcaption class="tgr-mp__cap">Artist impression. Final masterplan subject to Aldar&rsquo;s official release.</figcaption>
+      </figure>
+
+    </div>
+
+    <h3 class="tgr-lede" style="margin-top:2.5rem;font-size:1.75rem;color:var(--primary)">Community Amenities and Facilities</h3>
+    <ul class="tgr-am__grid">
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>Hospital</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Two schools</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>60+ retail outlets and F&amp;B</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-6"/><path d="M12 16c-4 0-6-2.6-6-5.5 0-2 1.2-3.5 3-4.2C9.4 4 10.5 2.5 12 2.5s2.6 1.5 3 3.8c1.8.7 3 2.2 3 4.2 0 2.9-2 5.5-6 5.5Z"/></svg>Central green park</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg>Neighbourhood parks</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M3 14h18"/></svg>Skate parks</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>18 km of walking tracks</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8H8"/></svg>12 km of cycle tracks</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 6v12"/><circle cx="12" cy="12" r="2.5"/></svg>Sports courts</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.6 2.2 2.4 3.5 2.4s2.5-.8 3.5-2.4M9 9.5h.01M15 9.5h.01"/></svg>Games and social areas</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Climbing walls</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>Two signature clubhouses</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Gym</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Pool</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-3"/></svg>Spinning room</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2"/><path d="M12 9v4M6 19c2-4 4-6 6-6s4 2 6 6"/></svg>Meditation spaces</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18"/></svg>Social and work spaces</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg>Dining</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Night trails</li>
+      <li class="tgr-am__item"><svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Moon gardens</li>
+    </ul>
+
+    <p class="tgr-p">
+      The community concept prioritises physical wellbeing, social interaction and a comfortable residential
+      environment. Final amenities will be confirmed by the developer.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     9. WHY INVEST
+     ================================================================ -->
+<style>
+    .tgr-inv__head { display: grid; gap: 1rem; align-items: end; }
+  .tgr-inv__head .section-title,
+  .tgr-inv__head .tgr-p--lead { max-width: none; margin: 0; }
+  @media (min-width: 900px) {
+    .tgr-inv__head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 4rem; }
+  }
+
+  .tgr-inv__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; }
+  @media (min-width: 768px) { .tgr-inv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tgr-inv__card { padding: 1.75rem; background: #FAF8F3; border: 1px solid #E6E0D2; border-radius: var(--radius); border-top: 3px solid var(--gold); }
+  .tgr-inv__card h3 { margin: 0; font-family: var(--font-display); font-size: 1.4375rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
+  .tgr-inv__card p { margin: .75rem 0 0; font-size: 1rem; line-height: 1.75; color: var(--muted-foreground); }
+  .tgr-inv__eval { margin-top: 2rem; padding: 1.5rem; border: 1px solid #D5E2D1; border-radius: var(--radius); background: #EEF3EC; }
+  .tgr-inv__eval p { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--primary); }
+  @media (max-width: 640px) { .tgr-inv__card { padding: 1.5rem 1.25rem; } }
+</style>
+
+<section class="tgr-sec tgr-sec--white" id="investment" aria-labelledby="tgr-inv-title">
+  <div class="container-page">
+
+    <div class="tgr-inv__head">
+      <h2 class="section-title" id="tgr-inv-title">Why Invest in The Grounds by Aldar?</h2>
+      <p class="tgr-p tgr-p--lead">
+        The Grounds combines Aldar&rsquo;s established development experience with proximity to expanding
+        commercial, technological and educational districts.
+      </p>
+    </div>
+
+    <div class="tgr-inv__grid">
+      <article class="tgr-inv__card">
+        <h3>Dubai Silicon Oasis Expansion and District IO</h3>
+        <p>Dubai Silicon Oasis is undergoing significant expansion, supported by technology investment and the development of District IO. These initiatives could create additional employment opportunities and encourage long-term residential demand. Buyers exploring Aldar properties near Dubai Silicon Oasis may benefit from the area&rsquo;s evolving economic ecosystem.</p>
+      </article>
+      <article class="tgr-inv__card">
+        <h3>Dubai Metro Blue Line Connectivity</h3>
+        <p>The upcoming Dubai Metro Blue Line is expected to improve accessibility across several emerging residential communities. Enhanced transportation infrastructure could contribute to the long-term appeal of the surrounding area, although direct station access from The Grounds remains unconfirmed.</p>
+      </article>
+      <article class="tgr-inv__card">
+        <h3>Growing Residential Demand</h3>
+        <p>The presence of technology companies, universities and professional employment centres creates potential demand for quality family housing.</p>
+      </article>
+      <article class="tgr-inv__card">
+        <h3>Established Developer Reputation</h3>
+        <p>Aldar&rsquo;s experience in developing master-planned residential communities provides a strong foundation for its expansion in Dubai. Previous developments such as Haven, Athlon and The Wilds demonstrate the developer&rsquo;s focus on lifestyle-oriented neighbourhoods.</p>
+      </article>
+    </div>
+
+    <div class="tgr-inv__eval">
+      <p>Investors considering off-plan townhouses near Dubai Silicon Oasis should evaluate future rental demand, competing developments, ownership costs and market conditions.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     10. COMPARISON WITH PREVIOUS ALDAR DEVELOPMENTS
+     ================================================================ -->
+<style>
+  .tgr-cmp__wrap { margin-top: 2rem; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #E6E0D2; border-radius: var(--radius); background: #fff; }
+  .tgr-cmp { width: 100%; min-width: 42rem; border-collapse: collapse; }
+  .tgr-cmp th, .tgr-cmp td { padding: 1rem 1.125rem; text-align: left; vertical-align: top; font-size: .9375rem; line-height: 1.45; border-bottom: 1px solid #ECE6D9; color: var(--muted-foreground); }
+  .tgr-cmp thead th { background: var(--primary); color: var(--cream); font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; border-bottom: 0; }
+  .tgr-cmp thead th:nth-child(2) { color: var(--gold-light); }
+  .tgr-cmp tbody th { font-weight: 600; color: var(--primary); white-space: nowrap; }
+  .tgr-cmp tbody td:nth-child(2) { background: #FFFDF7; color: var(--primary); font-weight: 600; }
+  .tgr-cmp tbody tr:last-child th, .tgr-cmp tbody tr:last-child td { border-bottom: 0; }
+  .tgr-cmp__hint { display: none; margin: .75rem 0 0; font-size: .75rem; color: var(--muted-foreground); }
+  @media (max-width: 767px) { .tgr-cmp__hint { display: block; } }
+    .tgr-cmp__head { display: grid; gap: 1rem; align-items: end; }
+  .tgr-cmp__head .section-title,
+  .tgr-cmp__head .tgr-p--lead { max-width: none; margin: 0; }
+  @media (min-width: 900px) {
+    .tgr-cmp__head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 4rem; }
+  }
+</style>
+
+<section class="tgr-sec tgr-sec--light" id="comparison" aria-labelledby="tgr-cmp-title">
+  <div class="container-page">
+
+        <div class="tgr-cmp__head">
+      <h2 class="section-title" id="tgr-cmp-title">The Grounds vs Previous Aldar Developments</h2>
+      <p class="tgr-p tgr-p--lead">
+        The Grounds represents another stage in Aldar&rsquo;s Dubai expansion, combining wellness-oriented
+        residential planning with proximity to emerging economic districts.
+      </p>
+    </div>
+
+    <div class="tgr-cmp__wrap">
+      <table class="tgr-cmp">
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">The Grounds</th><th scope="col">Haven</th><th scope="col">Athlon</th><th scope="col">The Wilds</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Developer</th><td>Aldar</td><td>Aldar</td><td>Aldar</td><td>Aldar</td></tr>
+          <tr><th scope="row">Launch year</th><td>Expected 2026</td><td>2023</td><td>2024</td><td>2025</td></tr>
+          <tr><th scope="row">Community concept</th><td>Vitality</td><td>Wellness</td><td>Active living</td><td>Nature-inspired</td></tr>
+          <tr><th scope="row">Property types</th><td>Villas and townhouses</td><td>Villas and townhouses</td><td>Villas and townhouses</td><td>Villas</td></tr>
+          <tr><th scope="row">Lifestyle focus</th><td>Balanced living</td><td>Wellbeing</td><td>Fitness</td><td>Green living</td></tr>
+          <tr><th scope="row">Project stage</th><td>Pre-launch</td><td>Under development</td><td>Under development</td><td>Under development</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tgr-cmp__hint">Swipe sideways to see the full table.</p>
+    <p class="tgr-note">Historical project performance does not guarantee future investment returns.</p>
+
+  </div>
+</section>
+
+
+<!-- ================================================================
+     11. LAUNCH DATE & HANDOVER DATE
+     ================================================================ -->
+<style>
+  .tgr-time::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(55% 60% at 0% 100%, rgba(143,176,138,.2), transparent 65%),
+      radial-gradient(40% 50% at 100% 0%, rgba(212,175,55,.08), transparent 65%);
+  }
+  .tgr-time__figs { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .tgr-time__figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tgr-fig { padding: 1.5rem; border: 1px solid rgba(246,242,233,.14); border-radius: var(--radius); background: rgba(246,242,233,.04); border-top: 3px solid var(--gold); }
+  .tgr-fig__pre { display: block; font-size: .8125rem; color: rgba(246,242,233,.72); }
+  .tgr-fig__num { display: block; font-family: var(--font-display); font-weight: 500; line-height: 1.1; font-size: clamp(1.75rem, 3.2vw, 2.25rem); color: var(--gold); }
+  .tgr-fig__label { margin: .5rem 0 0; font-size: .9375rem; line-height: 1.5; color: rgba(246,242,233,.88); }
+</style>
+
+<section class="tgr-sec tgr-sec--deep tgr-time" id="launch" aria-labelledby="tgr-time-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div>
+        <h2 class="section-title" id="tgr-time-title">The Grounds by Aldar Launch Date and Handover Date</h2>
+        <p class="tgr-p tgr-p--lead">
+          The Grounds by Aldar launch date is expected in early December 2026, with expressions of interest
+          anticipated ahead of the official sales release.
+        </p>
+        <p class="tgr-p">
+          Early access is expected to be by appointment only, with booking slots to be announced separately.
+          The handover date is currently anticipated around Q4 2030, subject to the final construction schedule
+          and developer confirmation.
+        </p>
+        <p class="tgr-p">
+          Prospective buyers should review official project registration, escrow information, payment schedules
+          and contractual terms before making a financial commitment.
+        </p>
+      </div>
+
+      <div class="tgr-time__figs">
+        <div class="tgr-fig">
+          <span class="tgr-fig__pre">Expected launch</span>
+          <span class="tgr-fig__num">December 2026</span>
+          <p class="tgr-fig__label">EOI registrations anticipated ahead of the official sales release</p>
+        </div>
+        <div class="tgr-fig">
+          <span class="tgr-fig__pre">Indicative handover</span>
+          <span class="tgr-fig__num">Q4 2030</span>
+          <p class="tgr-fig__label">Subject to the final construction schedule</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     12. FREQUENTLY ASKED QUESTIONS  (text matches the FAQPage schema at the top)
+     ================================================================ -->
+<style>
+  .tgr-faq { overflow: visible; } /* .tgr-sec has overflow:hidden, which would break position:sticky */
+  .tgr-faq .tgr-cols { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) {
+    .tgr-faq .tgr-cols { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+    .tgr-faq__side { position: sticky; top: calc(var(--nav-height) + 1.5rem); }
+  }
+
+  .tgr-faq__intro { margin: 1rem 0 0; max-width: 28rem; font-size: 1.0625rem; line-height: 1.8; color: var(--muted-foreground); }
+
+  .tgr-faq__list { display: grid; gap: .75rem; }
+  .tgr-faq details { background: #fff; border: 1px solid #E6E0D2; border-radius: var(--radius); transition: border-color .2s ease; }
+  .tgr-faq details[open] { border-color: var(--primary-light); }
+  .tgr-faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1.125rem 1.25rem; cursor: pointer; list-style: none;
+    font-family: var(--font-display); font-size: 1.3125rem; font-weight: 600; line-height: 1.3; color: var(--primary);
+  }
+  .tgr-faq summary::-webkit-details-marker { display: none; }
+  .tgr-faq summary::after {
+    content: ""; flex-shrink: 0; width: .6rem; height: .6rem; margin-top: -.25rem;
+    border-right: 2px solid var(--primary-light); border-bottom: 2px solid var(--primary-light);
+    transform: rotate(45deg); transition: transform .2s ease;
+  }
+  .tgr-faq details[open] summary::after { transform: rotate(-135deg); margin-top: .25rem; }
+  .tgr-faq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius); }
+  .tgr-faq__a { margin: 0; padding: 0 1.25rem 1.25rem; font-size: 1rem; line-height: 1.8; color: var(--muted-foreground); }
+  @media (max-width: 640px) { .tgr-faq summary { font-size: 1.1875rem; padding: 1rem; } .tgr-faq__a { padding: 0 1rem 1rem; } .tgr-faq .btn-gold { width: 100%; box-sizing: border-box; } }
+  @media (prefers-reduced-motion: reduce) { .tgr-faq summary::after, .tgr-faq details { transition: none; } }
+</style>
+
+<section class="tgr-sec tgr-sec--sand tgr-faq" id="faq" aria-labelledby="tgr-faq-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div class="tgr-faq__side">
+        <h2 class="section-title" id="tgr-faq-title">Frequently Asked Questions</h2>
+        <p class="tgr-faq__intro">Everything you need to know about The Grounds by Aldar. Can&rsquo;t find your answer? Our consultants are happy to help.</p>
+        <div class="tgr-cta-row">
+          <a href="#enquiry" class="btn-gold">Ask a consultant</a>
+        </div>
+      </div>
+
+      <div class="tgr-faq__list">
+        <details name="tgr-faq" open>
+          <summary>What is The Grounds by Aldar?</summary>
+          <p class="tgr-faq__a">The Grounds is an upcoming vitality-focused residential community near Dubai Silicon Oasis, offering three and four-bedroom townhouses, four-bedroom twin villas and three and four-bedroom standalone villas.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>What are The Grounds by Aldar prices and payment plan?</summary>
+          <p class="tgr-faq__a">The indicative starting price is AED 2.65 million for a 3-bedroom townhouse, with a 60/40 payment plan and just 5% down payment. Final pricing and the full payment schedule are subject to official developer confirmation.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>Where is The Grounds by Aldar located?</summary>
+          <p class="tgr-faq__a">The development is planned near Dubai Silicon Oasis, International City Phase 2 and Dubai International Academic City.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>How many homes are in The Grounds and which unit types are offered?</summary>
+          <p class="tgr-faq__a">The first phase includes 1,081 homes: 3-bedroom townhouses, 4-bedroom townhouses, 4-bedroom twin villas, and 3 and 4-bedroom standalone villas.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>What amenities will The Grounds by Aldar offer?</summary>
+          <p class="tgr-faq__a">Planned amenities include a hospital, two schools, 60+ retail and dining outlets, a central green park, neighbourhood parks, 18 km of walking tracks, 12 km of cycle tracks, sports courts, skate parks, climbing walls, two signature clubhouses with gym and pool, meditation spaces, night trails and moon gardens.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>When will The Grounds by Aldar launch and be completed?</summary>
+          <p class="tgr-faq__a">The launch is expected in December 2026, with an indicative handover timeline of Q4 2030.</p>
+        </details>
+        <details name="tgr-faq">
+          <summary>How can I get The Grounds by Aldar brochure PDF and floor plans?</summary>
+          <p class="tgr-faq__a">Contact Spacesmith to register your interest and receive the official brochure, floor plans, payment plan and availability details once released.</p>
+        </details>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     13. WHY SPACESMITH
+     ================================================================ -->
+<style>
+  .tgr-ss::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(45% 70% at 100% 0%, rgba(143,176,138,.16), transparent 60%);
+  }
+  .tgr-ss__logo { display: block; height: 2.75rem; width: auto; max-width: 11rem; object-fit: contain; margin-bottom: 1.5rem; }
+  .tgr-ss__copy .tgr-p:first-child { margin-top: 0; }
+  @media (min-width: 1024px) { .tgr-ss__copy { padding-left: 2.5rem; border-left: 1px solid #E1DACB; } }
+  .tgr-ss__strip {
+    margin-top: 2.5rem; padding: 1.25rem 1.5rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+    background: #fff; border: 1px solid #E6E0D2; border-radius: var(--radius);
+  }
+  .tgr-ss__strip p { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--primary); }
+  @media (max-width: 640px) { .tgr-ss__logo { height: 2.25rem; } .tgr-ss__strip { padding: 1.125rem; } .tgr-ss__strip .btn-gold { width: 100%; box-sizing: border-box; } }
+</style>
+
+<section class="tgr-sec tgr-sec--light tgr-ss" id="why-spacesmith" aria-labelledby="tgr-ss-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <div>
+        <img class="tgr-ss__logo" src="{% static 'img/logo-ss-800.webp' %}" alt="Spacesmith Real Estate" width="176" height="44" loading="lazy" decoding="async">
+        <h2 class="section-title" id="tgr-ss-title">Register Your Interest in The Grounds by Aldar with Spacesmith</h2>
+        <p class="tgr-lede">Secure Your Place in Dubai&rsquo;s Next Vitality Community</p>
+      </div>
+
+      <div class="tgr-ss__copy">
+        <p class="tgr-p tgr-p--lead">
+          Explore premium villas and townhouses, discover upcoming investment opportunities and receive
+          personalised guidance from experienced property consultants.
+        </p>
+        <p class="tgr-p">
+          Stay informed about official launch announcements, property availability, floor plans and payment plans.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="tgr-ss__strip">
+      <p>Brochure, floor plans and payment plan, in one enquiry.</p>
+      <a href="#enquiry" class="btn-gold">
+        Register Your Interest Today
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     14. ENQUIRY FORM  (same field names as Kore / Greenwoods / Palm Springs)
+     Posts to the `thegrounds` view, which hands it to _handle_landing_enquiry.
+     ================================================================ -->
+<style>
+  .tgr-enq { scroll-margin-top: var(--nav-height); }
+  .tgr-enq::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(50% 60% at 0% 0%, rgba(255,255,255,.7), transparent 65%),
+      radial-gradient(40% 50% at 100% 100%, rgba(212,175,55,.08), transparent 65%);
+  }
+  .tgr-enq .tgr-cols { align-items: center; }
+  .tgr-enq__label { margin: 1.5rem 0 0; font-size: .9375rem; font-weight: 600; color: var(--primary); }
+  .tgr-enq .tgr-ticks { margin-top: .75rem; }
+
+  .tgr-enq__contacts { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .625rem; }
+  .tgr-enq__contact {
+    display: inline-flex; align-items: center; gap: .6rem; padding: .65rem 1.1rem; border-radius: 9999px;
+    border: 1px solid #CFDCCB; background: rgba(255,255,255,.75); color: var(--primary);
+    font-size: .9375rem; font-weight: 500; line-height: 1.2;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+  .tgr-enq__contact:hover { background: #fff; border-color: var(--primary-light); color: var(--primary); }
+  .tgr-enq__contact svg { width: 1rem; height: 1rem; color: var(--primary-light); }
+
+  .tgr-enq__form {
+    position: relative; padding: 2rem; background: #fff; color: var(--foreground);
+    border: 1px solid #E1E8DD; border-radius: .75rem; box-shadow: 0 30px 60px -40px rgba(10,42,32,.45);
+  }
+  .tgr-enq__form::before { content: ""; position: absolute; left: 2rem; right: 2rem; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+  .tgr-enq__form-title { margin: 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; line-height: 1.2; color: var(--primary); }
+  .tgr-enq__form-sub { margin: .375rem 0 1.5rem; font-size: .9375rem; line-height: 1.6; color: var(--muted-foreground); }
+
+  .tgr-enq__row { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+  @media (min-width: 560px) { .tgr-enq__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .tgr-f { display: flex; flex-direction: column; gap: .375rem; min-width: 0; margin-bottom: 1rem; }
+  .tgr-enq__row .tgr-f { margin-bottom: 0; }
+  .tgr-f[hidden] { display: none; }
+  .tgr-f label { font-size: .8125rem; font-weight: 600; color: var(--primary); }
+  .tgr-f input, .tgr-f select, .tgr-f textarea {
+    width: 100%; height: 3rem; padding: 0 .9rem; border-radius: .5rem;
+    border: 1px solid #DDD5C5; background: #FCFBF8; color: var(--foreground);
+    font: inherit; font-size: .9375rem;
+    transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+  }
+  .tgr-f textarea { height: auto; min-height: 6rem; padding: .75rem .9rem; resize: vertical; line-height: 1.5; }
+  .tgr-f input::placeholder, .tgr-f textarea::placeholder { color: #6F7A73; }
+  .tgr-f input:focus, .tgr-f select:focus, .tgr-f textarea:focus { outline: none; background: #fff; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(42,107,75,.15); }
+  .tgr-f .has-error { border-color: #b3261e; }
+  .tgr-err { margin: 0; font-size: .8125rem; color: #b3261e; }
+  .tgr-formerr { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: .5rem; background: #FCEDEC; border: 1px solid #F1C7C4; font-size: .875rem; color: #8C1D18; }
+
+  .tgr-tel { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: .5rem; }
+  .tgr-tel select { padding: 0 .5rem; cursor: pointer; }
+
+  .tgr-wa { display: inline-flex; align-items: center; gap: .5rem; margin: -.25rem 0 1rem; font-size: .875rem; color: var(--muted-foreground); cursor: pointer; }
+  .tgr-wa input { width: 1rem; height: 1rem; accent-color: var(--primary-light); }
+
+  .tgr-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .tgr-enq__submit { width: 100%; justify-content: center; padding-block: 1rem; font-size: .9375rem; }
+  .tgr-enq__privacy { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .875rem 0 0; font-size: .8125rem; color: var(--muted-foreground); text-align: center; }
+  .tgr-enq__privacy svg { width: .875rem; height: .875rem; flex-shrink: 0; color: var(--primary-light); }
+
+  .tgr-enq__disc { margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid #D5E2D1; font-size: .8125rem; line-height: 1.7; color: var(--muted-foreground); }
+  .tgr-enq__disc strong { color: var(--primary); font-weight: 600; }
+
+  @media (max-width: 767px) {
+    .tgr-enq__form { padding: 1.5rem 1.25rem; }
+    .tgr-enq__form::before { left: 1.25rem; right: 1.25rem; }
+    .tgr-enq__contacts { flex-direction: column; }
+    .tgr-enq__contact { justify-content: center; }
+    .tgr-enq__disc { margin-top: 2rem; }
+  }
+</style>
+
+<section class="tgr-sec tgr-sec--sage tgr-enq" id="enquiry" aria-labelledby="tgr-enq-title">
+  <div class="container-page">
+    <div class="tgr-cols">
+
+      <!-- left: copy -->
+      <div>
+        <h2 class="section-title" id="tgr-enq-title">Register Your Interest in The Grounds by Aldar</h2>
+        <p class="tgr-p tgr-p--lead">
+          Contact Spacesmith to register your interest and receive the official brochure, floor plans, payment
+          plan and availability details once released.
+        </p>
+
+        <p class="tgr-enq__label">You will receive</p>
+        <ul class="tgr-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Official brochure PDF</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Floor plans and masterplan</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Payment plan and pricing</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unit availability and launch announcements</li>
+        </ul>
+
+        <ul class="tgr-enq__contacts">
+          <li>
+            <a class="tgr-enq__contact" href="tel:+{{ phone_number|default:'971556399212' }}">
+              <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+              {{ contact_phone|default:'+971 55 639 9212' }}
+            </a>
+          </li>
+          <li>
+            <a class="tgr-enq__contact" href="https://wa.me/{{ whatsapp_number|default:'971556399212' }}?text=Hi%2C%20I%27m%20interested%20in%20The%20Grounds%20by%20Aldar" target="_blank" rel="noopener noreferrer">
+              <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 10c0 3 2 5 5 5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z"/></svg>
+              WhatsApp an advisor
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- right: lead form -->
+      <form class="tgr-enq__form" id="tgrForm" method="post" action="{% url 'properties:thegrounds' %}#enquiry">
+        {% csrf_token %}
+
+        <h3 class="tgr-enq__form-title">Get The Grounds Updates</h3>
+        <p class="tgr-enq__form-sub">Share your details and a consultant will send the brochure, floor plans and launch updates as soon as they are released.</p>
+
+        {% if enquiry_form.non_field_errors %}
+          <div class="tgr-formerr">
+            {% for e in enquiry_form.non_field_errors %}<p style="margin:0;">{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="tgr-hp" aria-hidden="true">
+          <label for="id_website">Website</label>
+          <input type="text" id="id_website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="tgr-enq__row">
+          <div class="tgr-f">
+            <label for="id_name">Full Name</label>
+            <input type="text" id="id_name" name="name"
+                   class="{% if enquiry_form.name.errors %}has-error{% endif %}"
+                   value="{{ enquiry_form.name.value|default:'' }}"
+                   placeholder="Your name" autocomplete="name" required>
+            {% for e in enquiry_form.name.errors %}<p class="tgr-err">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="tgr-f">
+            <label for="id_email">Email</label>
+            <input type="email" id="id_email" name="email"
+                   class="{% if enquiry_form.email.errors %}has-error{% endif %}"
+                   value="{{ enquiry_form.email.value|default:'' }}"
+                   placeholder="you@email.com" autocomplete="email" required>
+            {% for e in enquiry_form.email.errors %}<p class="tgr-err">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="tgr-f">
+          <label for="tgrPhoneLocal">Phone</label>
+          <div class="tgr-tel">
+            <select id="tgrPhoneCode" aria-label="Country dialling code">
+              <option value="971" selected>+971</option>
+              <option value="91">+91</option>
+              <option value="44">+44</option>
+              <option value="1">+1</option>
+              <option value="966">+966</option>
+              <option value="974">+974</option>
+              <option value="965">+965</option>
+              <option value="92">+92</option>
+              <option value="880">+880</option>
+              <option value="94">+94</option>
+              <option value="20">+20</option>
+              <option value="7">+7</option>
+              <option value="86">+86</option>
+              <option value="49">+49</option>
+              <option value="61">+61</option>
+            </select>
+            <input type="tel" id="tgrPhoneLocal" inputmode="tel"
+                   class="{% if enquiry_form.phone.errors %}has-error{% endif %}"
+                   placeholder="50 123 4567" autocomplete="tel-national" required>
+          </div>
+          <input type="hidden" name="phone" id="id_phone" value="{{ enquiry_form.phone.value|default:'' }}">
+          {% for e in enquiry_form.phone.errors %}<p class="tgr-err">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label class="tgr-wa">
+          <input type="checkbox" id="tgrWaSame" checked>
+          WhatsApp number is the same
+        </label>
+
+        <div class="tgr-f" id="tgrWaWrap" hidden>
+          <label for="tgrWaLocal">WhatsApp</label>
+          <div class="tgr-tel">
+            <select id="tgrWaCode" aria-label="WhatsApp dialling code">
+              <option value="971" selected>+971</option>
+              <option value="91">+91</option>
+              <option value="44">+44</option>
+              <option value="1">+1</option>
+              <option value="966">+966</option>
+              <option value="92">+92</option>
+            </select>
+            <input type="tel" id="tgrWaLocal" inputmode="tel" placeholder="50 123 4567">
+          </div>
+        </div>
+        <input type="hidden" name="whatsapp" id="id_whatsapp" value="{{ enquiry_form.whatsapp.value|default:'' }}">
+        {% for e in enquiry_form.whatsapp.errors %}<p class="tgr-err">{{ e }}</p>{% endfor %}
+
+        <div class="tgr-f">
+          <label for="id_message">Message (Optional)</label>
+          <textarea id="id_message" name="message"
+                    placeholder="E.g. interested in a 4-bedroom villa, please share the brochure">{{ enquiry_form.message.value|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-gold tgr-enq__submit">Register Your Interest Today</button>
+
+        <p class="tgr-enq__privacy">
+          <svg class="tgr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          No spam. Your details stay with Spacesmith Real Estate.
+        </p>
+      </form>
+
+    </div>
+
+    <p class="tgr-enq__disc">
+      <strong>Disclaimer:</strong> All project details, property configurations, amenities, prices, payment plans,
+      launch and handover dates, travel distances, ownership information and availability are indicative and
+      subject to official developer confirmation and may change without notice. Historical project performance
+      does not guarantee future investment returns.
+    </p>
+  </div>
+</section>
+
+<script>
+(function () {
+  var form = document.getElementById('tgrForm');
+  if (!form) return;
+
+  var code  = document.getElementById('tgrPhoneCode');
+  var local = document.getElementById('tgrPhoneLocal');
+  var out   = document.getElementById('id_phone');
+  var same  = document.getElementById('tgrWaSame');
+  var wrap  = document.getElementById('tgrWaWrap');
+  var wCode = document.getElementById('tgrWaCode');
+  var wLoc  = document.getElementById('tgrWaLocal');
+  var wOut  = document.getElementById('id_whatsapp');
+
+  function digits(v) { return (v || '').replace(/\D/g, '').replace(/^0+/, ''); }
+
+  function syncPhone() {
+    var n = digits(local.value);
+    out.value = n ? '+' + code.value + n : '';
+    if (same.checked) wOut.value = out.value;
+  }
+  function syncWa() {
+    if (same.checked) { wOut.value = out.value; return; }
+    var n = digits(wLoc.value);
+    wOut.value = n ? '+' + wCode.value + n : '';
+  }
+  /* after a failed POST, split "+971501234567" back into code + local number */
+  function restore(hidden, sel, box) {
+    var v = (hidden.value || '').replace(/\D/g, '');
+    if (!v) return;
+    var opts = Array.prototype.slice.call(sel.options)
+      .map(function (o) { return o.value; })
+      .sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < opts.length; i++) {
+      if (v.indexOf(opts[i]) === 0) { sel.value = opts[i]; box.value = v.slice(opts[i].length); return; }
+    }
+    box.value = v;
+  }
+
+  restore(out, code, local);
+  restore(wOut, wCode, wLoc);
+  if (wOut.value && wOut.value !== out.value) { same.checked = false; wrap.hidden = false; }
+
+  ['input', 'change'].forEach(function (ev) {
+    local.addEventListener(ev, syncPhone);
+    code.addEventListener(ev, syncPhone);
+    wLoc.addEventListener(ev, syncWa);
+    wCode.addEventListener(ev, syncWa);
+  });
+  same.addEventListener('change', function () { wrap.hidden = same.checked; syncWa(); });
+  form.addEventListener('submit', function () { syncPhone(); syncWa(); });
+
+  syncPhone();
+
+  if (form.querySelector('.tgr-err, .tgr-formerr')) {
+    document.getElementById('enquiry').scrollIntoView({ behavior: 'smooth' });
+  }
+})();
+</script>
+
+{% endblock %}

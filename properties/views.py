@@ -4271,3 +4271,172 @@ def artsdistrict(request):
             seo_report if settings.DEBUG else None
         ),
     })
+
+
+
+# ============================================================
+# THE GROUNDS BY ALDAR — SEO LANDING PAGE
+# ============================================================
+#
+# 1) Paste this block into properties/views.py (next to greenwoods / palmsprings).
+#
+# 2) Add this line to properties/urls.py under "LANDING PAGES",
+#    ABOVE the property_detail catch-all (it must stay last):
+#
+#       path('the-grounds-by-aldar/', views.thegrounds, name='thegrounds'),
+#
+# 3) Save the template as templates/thegrounds.html
+#    (the view below renders 'thegrounds.html', and the template's form posts to
+#     {% url 'properties:thegrounds' %}, so both names must stay exactly as they are).
+#    If you still have an older templates/thegroundsbyaldar.html, delete it so the
+#    two files cannot get mixed up.
+#
+# ------------------------------------------------------------
+
+# Confirm this matches the slug in your Property table
+# (same format as the others: '<area>/dubai/<project>').
+# If it doesn't match, the page still renders; it just won't be
+# linked to a Property record.
+THEGROUNDS_PROPERTY_SLUG = (
+    'dubai-silicon-oasis/dubai/the-grounds-by-aldar'
+)
+
+# --- SEO copy (edit here, nowhere else) ---------------------
+THEGROUNDS_META_TITLE = (
+    'The Grounds by Aldar Dubai: Prices, Payment Plan & Villas'
+)
+THEGROUNDS_META_DESCRIPTION = (
+    'The Grounds by Aldar near Dubai Silicon Oasis: villas & '
+    'townhouses from AED 2.65M, 5% down payment, 60/40 payment '
+    'plan. Register for floor plans & brochure.'
+)
+THEGROUNDS_EXCERPT = (
+    'Discover The Grounds by Aldar, an upcoming vitality-focused '
+    'residential community near Dubai Silicon Oasis, offering premium '
+    'villas, townhouses, landscaped green spaces, modern amenities and '
+    'long-term investment opportunities within Dubai\u2019s emerging '
+    'residential growth corridor.'
+)
+
+
+def thegrounds(request):
+    """
+    The Grounds by Aldar — near Dubai Silicon Oasis.
+
+    Dedicated SEO landing page with:
+    - Static project content from thegrounds.html
+    - Existing Property database association
+    - Django enquiry form
+    - Existing CRM and email notification integrations
+    - SEO metadata and canonical URL
+    """
+
+    # --------------------------------------------------------
+    # 1. FIND PROPERTY IN DATABASE
+    # --------------------------------------------------------
+    property_obj = (
+        Property.objects
+        .filter(
+            slug=THEGROUNDS_PROPERTY_SLUG,
+            is_active=True
+        )
+        .first()
+    )
+
+    # --------------------------------------------------------
+    # 2. INITIALISE ENQUIRY FORM
+    # --------------------------------------------------------
+    enquiry_form = PropertyEnquiryForm()
+
+    # --------------------------------------------------------
+    # 3. HANDLE FORM SUBMISSION
+    # --------------------------------------------------------
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='The Grounds by Aldar Landing Page',
+            page_title='The Grounds by Aldar',
+            redirect_url=(
+                f"{reverse('properties:thegrounds')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # --------------------------------------------------------
+    # 4. CANONICAL URL
+    #    Built from the URL name, so it always matches the real
+    #    route in urls.py (no hard-coded path to get out of sync).
+    # --------------------------------------------------------
+    canonical = (
+        f'{SITE_URL.rstrip("/")}{reverse("properties:thegrounds")}'
+    )
+
+    # --------------------------------------------------------
+    # 5. SEO META TITLE AND DESCRIPTION
+    #    NOTE: if the Property record in the database has its own
+    #    meta_title / meta_description, _audit_seo may prefer those.
+    #    The 'is the title live?' check below handles that case.
+    # --------------------------------------------------------
+    meta_title, meta_description, seo_report = _audit_seo(
+        property_obj if property_obj else Property(
+            pk=0,
+            title='The Grounds by Aldar'
+        ),
+        THEGROUNDS_META_TITLE,
+        THEGROUNDS_META_DESCRIPTION,
+    )
+
+    # Safety net: this landing page must always use the copy defined
+    # above, even if _audit_seo (or the Property record) returns an
+    # older or auto-generated title. Remove these two lines only if
+    # you want the database values to win.
+    meta_title = THEGROUNDS_META_TITLE
+    meta_description = THEGROUNDS_META_DESCRIPTION
+
+    # Long-form SEO title (kept for templates that use it)
+    seo_title = THEGROUNDS_META_TITLE
+
+    # --------------------------------------------------------
+    # 6. OPEN GRAPH IMAGE
+    # --------------------------------------------------------
+    og_image = (
+        _absolute(property_obj.cover_image)
+        if property_obj and property_obj.cover_image
+        else f'{SITE_URL.rstrip("/")}/static/img/groundsbyaldarhero.webp'
+    )
+
+    # --------------------------------------------------------
+    # 7. RENDER LANDING PAGE
+    # --------------------------------------------------------
+    return render(request, 'thegroundsbyaldar.html', {
+
+        # Property database
+        'property': property_obj,
+
+        # Enquiry form
+        'enquiry_form': enquiry_form,
+
+        # SEO metadata
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'excerpt': THEGROUNDS_EXCERPT,
+        'canonical': canonical,
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # SEO diagnostics (development only)
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })

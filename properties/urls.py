@@ -54,6 +54,7 @@ urlpatterns = [
     path('greenwoods-by-aldar/', views.greenwoods, name='greenwoods'),
     path('palm-springs-by-nakheel/', views.palmsprings, name='palmsprings'),
     path('the-arts-district-by-binghatti/', views.artsdistrict, name='artsdistrict'), 
+    path('the-grounds-by-aldar/', views.thegrounds, name='thegrounds'),
 
     
 
