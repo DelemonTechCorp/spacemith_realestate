@@ -56,6 +56,8 @@ class StaticPagesSitemap(Sitemap):
             {'path': '/properties/greenwoods-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/palm-springs-by-nakheel/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/the-arts-district-by-binghatti/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/the-grounds-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
+            
 
 
              
