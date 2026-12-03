@@ -392,6 +392,7 @@
    class="nav-link {% if '/map' in request.path %}is-active{% endif %}">
   Map
 </a>
+   
 
 
       <!-- Resources Dropdown -->
@@ -503,6 +504,10 @@
           <a href="{% url 'properties:thegrounds' %}"
             class="dropdown-link {% if request.resolver_match.view_name == 'properties:thegrounds' %}is-active{% endif %}">
             The Grounds by Aldar
+          </a>
+          <a href="{% url 'properties:luxury_apartments_uae' %}"
+            class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
+            Luxury Apartments in UAE
           </a>
 
             
@@ -688,6 +693,10 @@
         <a href="{% url 'properties:thegrounds' %}"
             class="dropdown-link {% if request.resolver_match.view_name == 'properties:thegrounds' %}is-active{% endif %}">
             The Grounds by Aldar
+          </a>
+          <a href="{% url 'properties:luxury_apartments_uae' %}"
+            class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
+            Luxury Apartments in UAE
           </a>
       </div>
 
