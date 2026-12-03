@@ -4440,3 +4440,161 @@ def thegrounds(request):
             seo_report if settings.DEBUG else None
         ),
     })
+
+
+# ============================================================
+# LUXURY APARTMENTS IN UAE — SEO LANDING PAGE
+# ============================================================
+#
+# 1) Paste this block into properties/views.py (next to thegrounds / palmsprings).
+#
+# 2) Add this line to properties/urls.py under "LANDING PAGES",
+#    ABOVE the property_detail catch-all (it must stay last):
+#
+#       path('luxury-apartments-uae/', views.luxury_apartments_uae, name='luxury_apartments_uae'),
+#
+# 3) Save the template as templates/luxury_apartments_uae.html
+#    (the view below renders 'luxury_apartments_uae.html', and the template's
+#     form posts to {% url 'properties:luxury_apartments_uae' %}, so both names
+#     must stay exactly as they are).
+#
+# 4) Needed in /static/img/: luxury-apartments-hero.webp (1920 x 1080)
+#
+# ------------------------------------------------------------
+
+# --- SEO copy (edit here, nowhere else) ---------------------
+LUXAPT_META_TITLE = (
+    'Luxury Apartments in UAE | Premium Homes & Penthouses'
+)
+LUXAPT_META_DESCRIPTION = (
+    'Explore luxury apartments in UAE, branded residences, '
+    'penthouses and waterfront homes. Get tailored property '
+    'guidance from Spacesmith Real Estate today.'
+)
+LUXAPT_EXCERPT = (
+    'Discover luxury apartments, branded residences, waterfront homes '
+    'and penthouses across Dubai, Abu Dhabi and the wider UAE with '
+    'professional property guidance from Spacesmith Real Estate.'
+)
+
+
+def luxury_apartments_uae(request):
+    """
+    Luxury Apartments in UAE — category landing page.
+
+    Dedicated SEO landing page with:
+    - Static content from luxury_apartments_uae.html
+    - Django enquiry form
+    - Existing CRM and email notification integrations
+    - SEO metadata and canonical URL
+
+    This is a category page (not a single project), so it is not
+    linked to one Property record: property_obj is None.
+    """
+
+    # --------------------------------------------------------
+    # 1. NO SINGLE PROPERTY FOR A CATEGORY PAGE
+    #    (_handle_landing_enquiry must accept property_obj=None;
+    #     if it does not, see the note at the bottom of this file.)
+    # --------------------------------------------------------
+    property_obj = None
+
+    # --------------------------------------------------------
+    # 2. INITIALISE ENQUIRY FORM
+    # --------------------------------------------------------
+    enquiry_form = PropertyEnquiryForm()
+
+    # --------------------------------------------------------
+    # 3. HANDLE FORM SUBMISSION
+    # --------------------------------------------------------
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page',
+            page_title='Luxury Apartments in UAE',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # --------------------------------------------------------
+    # 4. CANONICAL URL
+    #    Built from the URL name, so it always matches urls.py.
+    #    Result: https://spacesmith.ae/luxury-apartments-uae/
+    # --------------------------------------------------------
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # --------------------------------------------------------
+    # 5. SEO META TITLE AND DESCRIPTION
+    # --------------------------------------------------------
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Luxury Apartments in UAE'),
+        LUXAPT_META_TITLE,
+        LUXAPT_META_DESCRIPTION,
+    )
+
+    # Safety net: this page must always use the copy defined above.
+    meta_title = LUXAPT_META_TITLE
+    meta_description = LUXAPT_META_DESCRIPTION
+
+    # Long-form SEO title (kept for templates that use it)
+    seo_title = LUXAPT_META_TITLE
+
+    # --------------------------------------------------------
+    # 6. OPEN GRAPH IMAGE
+    # --------------------------------------------------------
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxury-apartments-hero.webp'
+    )
+
+    # --------------------------------------------------------
+    # 7. RENDER LANDING PAGE
+    # --------------------------------------------------------
+    return render(request, 'laxuaryapartmentsuae.html', {
+
+        # Property database (none for a category page)
+        'property': property_obj,
+
+        # Enquiry form
+        'enquiry_form': enquiry_form,
+
+        # SEO metadata
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Luxury Apartments in UAE',
+        'excerpt': LUXAPT_EXCERPT,
+        'canonical': canonical,
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # SEO diagnostics (development only)
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+
+# ------------------------------------------------------------
+# NOTE: if _handle_landing_enquiry fails with property_obj=None
+# (for example it reads property_obj.title or property_obj.id),
+# guard those lines inside that helper, e.g.:
+#
+#     property_title = property_obj.title if property_obj else page_title
+#
+# I have not seen that helper, so check it once before going live.
+# ------------------------------------------------------------
