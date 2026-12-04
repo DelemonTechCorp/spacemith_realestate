@@ -58,6 +58,7 @@ class StaticPagesSitemap(Sitemap):
             {'path': '/properties/the-arts-district-by-binghatti/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/the-grounds-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
             
             
 

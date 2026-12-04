@@ -4598,3 +4598,150 @@ def luxury_apartments_uae(request):
 #
 # I have not seen that helper, so check it once before going live.
 # ------------------------------------------------------------
+
+
+# ============================================================
+# TOWNHOUSES AND VILLAS IN UAE — SEO LANDING PAGE
+# ============================================================
+#
+# 1) Paste this block into properties/views.py (next to luxury_apartments_uae).
+#
+# 2) Add this line to properties/urls.py under "LANDING PAGES",
+#    ABOVE the property_detail catch-all (it must stay last):
+#
+#       path('townhouses-and-villas-in-uae/', views.townhouses_villas_uae, name='townhouses_villas_uae'),
+#
+# 3) Save the template as templates/townhouses_villas_uae.html
+#    (the view below renders 'townhouses_villas_uae.html', and the template's
+#     form posts to {% url 'properties:townhouses_villas_uae' %}, so both names
+#     must stay exactly as they are).
+#
+# 4) Needed in /static/img/: townhouses-villas-hero.webp (1920 x 1080)
+#
+# ------------------------------------------------------------
+
+# --- SEO copy (edit here, nowhere else) ---------------------
+# Primary Keyword: Townhouses and Villas in UAE
+# Search Intent: Transactional, commercial and informational
+THV_META_TITLE = (
+    'Townhouses and Villas in UAE for Sale | Spacesmith'
+)
+THV_META_DESCRIPTION = (
+    'Explore townhouses and villas in UAE, from luxury homes in Dubai '
+    'to off-plan and ready properties in premium communities. '
+    'Find your ideal home with Spacesmith.'
+)
+THV_EXCERPT = (
+    'Discover exceptional townhouses and villas across the UAE, including '
+    'luxury residences, waterfront homes, family-friendly communities and '
+    'off-plan developments with flexible payment plans. Explore property '
+    'opportunities suited to your lifestyle and investment objectives.'
+)
+
+
+def townhouses_villas_uae(request):
+    """
+    Townhouses and Villas in UAE — category landing page.
+
+    Dedicated SEO landing page with:
+    - Static content from townhouses_villas_uae.html
+    - Django enquiry form
+    - Existing CRM and email notification integrations
+    - SEO metadata and canonical URL
+
+    This is a category page (not a single project), so it is not
+    linked to one Property record: property_obj is None.
+    """
+
+    # --------------------------------------------------------
+    # 1. NO SINGLE PROPERTY FOR A CATEGORY PAGE
+    # --------------------------------------------------------
+    property_obj = None
+
+    # --------------------------------------------------------
+    # 2. INITIALISE ENQUIRY FORM
+    # --------------------------------------------------------
+    enquiry_form = PropertyEnquiryForm()
+
+    # --------------------------------------------------------
+    # 3. HANDLE FORM SUBMISSION
+    # --------------------------------------------------------
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Townhouses and Villas UAE Landing Page',
+            page_title='Townhouses and Villas in UAE',
+            redirect_url=(
+                f"{reverse('properties:townhouses_villas_uae')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # --------------------------------------------------------
+    # 4. CANONICAL URL
+    #    Result: https://spacesmith.ae/townhouses-and-villas-in-uae/
+    # --------------------------------------------------------
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae")}'
+    )
+
+    # --------------------------------------------------------
+    # 5. SEO META TITLE AND DESCRIPTION
+    # --------------------------------------------------------
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Townhouses and Villas in UAE'),
+        THV_META_TITLE,
+        THV_META_DESCRIPTION,
+    )
+
+    # Safety net: this page must always use the copy defined above.
+    meta_title = THV_META_TITLE
+    meta_description = THV_META_DESCRIPTION
+
+    # Long-form SEO title (kept for templates that use it)
+    seo_title = 'Townhouses and Villas in UAE | Luxury & Off-Plan Homes'
+
+    # --------------------------------------------------------
+    # 6. OPEN GRAPH IMAGE
+    # --------------------------------------------------------
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/townvillaheroimg.webp'
+    )
+
+    # --------------------------------------------------------
+    # 7. RENDER LANDING PAGE
+    # --------------------------------------------------------
+    return render(request, 'townhouses_villas_uae.html', {
+
+        # Property database (none for a category page)
+        'property': property_obj,
+
+        # Enquiry form
+        'enquiry_form': enquiry_form,
+
+        # SEO metadata
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Townhouses and Villas in UAE',
+        'excerpt': THV_EXCERPT,
+        'canonical': canonical,
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # SEO diagnostics (development only)
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
