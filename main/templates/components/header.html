@@ -509,6 +509,10 @@
             class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
             Luxury Apartments in UAE
           </a>
+          <a href="{% url 'properties:townhouses_villas_uae' %}"
+            class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
+           Townhouses and Villas in UAE.
+          </a>
 
             
               
@@ -697,6 +701,10 @@
           <a href="{% url 'properties:luxury_apartments_uae' %}"
             class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
             Luxury Apartments in UAE
+          </a>
+          <a href="{% url 'properties:townhouses_villas_uae' %}"
+            class="dropdown-link {% if request.resolver_match.view_name == 'properties:luxury_apartments_uae' %}is-active{% endif %}">
+            Townhouses and Villas in UAE.
           </a>
       </div>
 
