@@ -4745,3 +4745,391 @@ def townhouses_villas_uae(request):
             seo_report if settings.DEBUG else None
         ),
     })
+
+
+# ============================================================
+# APARTAMENTOS DE LUJO EN LOS EAU — PÁGINA SEO EN ESPAÑOL
+# ============================================================
+#
+# 1) Pegue este bloque en properties/views.py, justo debajo de la vista
+#    en inglés `luxury_apartments_uae`.
+#
+# 2) Añada esta línea en properties/urls.py, en "LANDING PAGES",
+#    ENCIMA del catch-all property_detail (que debe quedar el último):
+#
+#       path('es/apartamentos-de-lujo-eau/', views.luxury_apartments_uae_es, name='luxury_apartments_uae_es'),
+#
+# 3) Plantilla: templates/laxuaryapartmentsuae_spanish.html
+#    IMPORTANTE: dentro de esa plantilla, el <form> debe enviar a la URL
+#    española (si no, el formulario se enviaría a la página en inglés):
+#
+#       action="{% url 'properties:luxury_apartments_uae_es' %}#enquiry"
+#
+# ------------------------------------------------------------
+
+# --- Textos SEO (edite aquí, en ningún otro sitio) ----------
+LUXAPT_ES_META_TITLE = (
+    'Apartamentos de lujo en los EAU | Viviendas premium y áticos'
+)
+LUXAPT_ES_META_DESCRIPTION = (
+    'Explore apartamentos de lujo en los EAU, residencias de marca, '
+    'áticos y viviendas frente al mar. Obtenga hoy asesoramiento '
+    'inmobiliario personalizado de Spacesmith Real Estate.'
+)
+LUXAPT_ES_EXCERPT = (
+    'Descubra apartamentos de lujo, residencias de marca, viviendas '
+    'frente al mar y áticos en Dubái, Abu Dabi y el resto de los EAU '
+    'con el asesoramiento inmobiliario profesional de Spacesmith Real Estate.'
+)
+
+
+def luxury_apartments_uae_es(request):
+    """
+    Apartamentos de lujo en los EAU — landing page en español.
+
+    Misma lógica que la vista en inglés, pero con:
+    - plantilla en español
+    - metadatos SEO en español
+    - URL canónica propia (/es/apartamentos-de-lujo-eau/)
+    - formulario que redirige a la página en español
+    """
+
+    # 1. Página de categoría: no hay una propiedad concreta
+    property_obj = None
+
+    # 2. Formulario de consulta
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Envío del formulario
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (Spanish)',
+            page_title='Apartamentos de lujo en los EAU',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_es')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. URL canónica (se construye desde el nombre de la URL)
+    #    Resultado: https://spacesmith.ae/es/apartamentos-de-lujo-eau/
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # URL de la versión en inglés (para hreflang)
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # 5. Meta título y descripción
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Apartamentos de lujo en los EAU'),
+        LUXAPT_ES_META_TITLE,
+        LUXAPT_ES_META_DESCRIPTION,
+    )
+
+    # Red de seguridad: esta página debe usar siempre los textos definidos arriba.
+    meta_title = LUXAPT_ES_META_TITLE
+    meta_description = LUXAPT_ES_META_DESCRIPTION
+    seo_title = LUXAPT_ES_META_TITLE
+
+    # 6. Imagen Open Graph
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Renderizar la página
+    return render(request, 'laxuaryapartmentsuae_spanish.html', {
+
+        # Propiedad (ninguna en una página de categoría)
+        'property': property_obj,
+
+        # Formulario
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Apartamentos de lujo en los EAU',
+        'excerpt': LUXAPT_ES_EXCERPT,
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'lang_code': 'es',
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # Diagnóstico SEO (solo en desarrollo)
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+
+
+# ============================================================
+# LUXURY APARTMENTS IN UAE — FRENCH SEO LANDING PAGE
+# ============================================================
+
+LUXAPT_FR_META_TITLE = (
+    'Appartements de luxe aux EAU | Penthouses et résidences'
+)
+
+LUXAPT_FR_META_DESCRIPTION = (
+    'Explorez les appartements de luxe aux EAU, les résidences de marque, '
+    'les penthouses et les logements en bord de mer. '
+    'Bénéficiez dès aujourd’hui de conseils immobiliers personnalisés '
+    'de Spacesmith Real Estate.'
+)
+
+LUXAPT_FR_EXCERPT = (
+    'Découvrez des appartements de luxe, des résidences de marque, '
+    'des logements en bord de mer et des penthouses à Dubaï, '
+    'à Abou Dhabi et dans le reste des EAU, avec les conseils '
+    'immobiliers professionnels de Spacesmith Real Estate.'
+)
+
+
+def luxury_apartments_uae_fr(request):
+    """
+    Luxury Apartments in UAE — French landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (French)',
+            page_title='Appartements de luxe aux EAU',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_fr')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_fr")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Appartements de luxe aux EAU'),
+        LUXAPT_FR_META_TITLE,
+        LUXAPT_FR_META_DESCRIPTION,
+    )
+
+    meta_title = LUXAPT_FR_META_TITLE
+    meta_description = LUXAPT_FR_META_DESCRIPTION
+    seo_title = LUXAPT_FR_META_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Render French landing page
+    return render(request, 'laxuaryapartmentsuae_french.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Appartements de luxe aux EAU',
+        'excerpt': LUXAPT_FR_EXCERPT,
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+        'lang_code': 'fr',
+
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'fr_FR',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+# ============================================================
+# LUXURY APARTMENTS IN UAE — ARABIC SEO LANDING PAGE
+# ============================================================
+
+LUXAPT_AR_META_TITLE = (
+    'شقق فاخرة في الإمارات | منازل راقية وشقق بنتهاوس'
+)
+
+LUXAPT_AR_META_DESCRIPTION = (
+    'استكشف الشقق الفاخرة في الإمارات والمساكن ذات العلامات التجارية '
+    'وشقق البنتهاوس والمنازل المطلة على الواجهة البحرية. '
+    'احصل اليوم على إرشادات عقارية مخصصة من سبيس سميث العقارية.'
+)
+
+LUXAPT_AR_EXCERPT = (
+    'اكتشف الشقق الفاخرة والمساكن ذات العلامات التجارية '
+    'والمنازل المطلة على الواجهة البحرية وشقق البنتهاوس '
+    'في دبي وأبوظبي وسائر الإمارات، '
+    'مع إرشادات عقارية احترافية من سبيس سميث العقارية.'
+)
+
+
+def luxury_apartments_uae_ar(request):
+    """
+    Luxury Apartments in UAE — Arabic landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (Arabic)',
+            page_title='شقق فاخرة في الإمارات العربية المتحدة',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_ar')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Arabic canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_ar")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # French canonical URL
+    canonical_fr = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_fr")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(
+            pk=0,
+            title='شقق فاخرة في الإمارات العربية المتحدة'
+        ),
+        LUXAPT_AR_META_TITLE,
+        LUXAPT_AR_META_DESCRIPTION,
+    )
+
+    meta_title = LUXAPT_AR_META_TITLE
+    meta_description = LUXAPT_AR_META_DESCRIPTION
+    seo_title = LUXAPT_AR_META_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Render Arabic landing page
+    return render(request, 'laxuaryapartmentsuae_arabic.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'شقق فاخرة في الإمارات العربية المتحدة',
+        'excerpt': LUXAPT_AR_EXCERPT,
+
+        # Canonical URLs
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+        'canonical_fr': canonical_fr,
+
+        # Language
+        'lang_code': 'ar',
+
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'ar_AE',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })

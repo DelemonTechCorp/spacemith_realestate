@@ -1,7 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ lang_code|default:'en' }}"></html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,6 +25,11 @@
   <meta name="publisher" content="Spacesmith Real Estate LLC">
 
   <link rel="canonical" href="{% block canonical %}{{ canonical|default:'https://spacesmith.ae/' }}{% endblock %}">
+  {% if canonical_en and lang_code == 'es' %}
+<link rel="alternate" hreflang="en" href="{{ canonical_en }}">
+<link rel="alternate" hreflang="es" href="{{ canonical }}">
+<link rel="alternate" hreflang="x-default" href="{{ canonical_en }}">
+{% endif %}
   {% if rel_prev %}
   <link rel="prev" href="{{ rel_prev }}">{% endif %}
   {% if rel_next %}
@@ -34,7 +38,7 @@
   <!-- Open Graph -->
   <meta property="og:type" content="{{ og_type|default:'website' }}">
   <meta property="og:site_name" content="Spacesmith Real Estate">
-  <meta property="og:locale" content="en_AE">
+  <meta property="og:locale" content="{{ og_locale|default:'en_AE' }}">
   <meta property="og:title" content="{{ meta_title|default:'Spacesmith Real Estate | We Find Your Space' }}">
   <meta property="og:description"
     content="{{ meta_description|default:'Residential and commercial property sales, leasing and investment advisory across Dubai and the UAE.' }}">

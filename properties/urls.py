@@ -57,7 +57,9 @@ urlpatterns = [
     path('the-grounds-by-aldar/', views.thegrounds, name='thegrounds'),
     path('luxury-apartments-uae/', views.luxury_apartments_uae, name='luxury_apartments_uae'),
     path('townhouses-and-villas-in-uae/', views.townhouses_villas_uae, name='townhouses_villas_uae'),
-
+    path('es/apartamentos-de-lujo-eau/', views.luxury_apartments_uae_es, name='luxury_apartments_uae_es'),
+    path('fr/appartements-de-luxe-eau/',views.luxury_apartments_uae_fr,name='luxury_apartments_uae_fr'),
+    path('ar/luxury-apartments-uae/', views.luxury_apartments_uae_ar, name='luxury_apartments_uae_ar'),
     
 
     # ───────── PROPERTY DETAIL: MUST BE LAST ─────────
