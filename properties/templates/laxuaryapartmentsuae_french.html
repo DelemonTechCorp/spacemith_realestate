@@ -1587,8 +1587,7 @@ Mot-clé : Appartements de luxe aux EAU
           </li>
         </ul>
       </div>
-       
-    <form class="lux-enq__form" id="luxForm" method="post" action="{% url 'properties:luxury_apartments_uae_fr' %}#enquiry"></form>
+       <form class="lux-enq__form" id="luxForm" method="post" action="{% url 'properties:luxury_apartments_uae_fr' %}#enquiry">
         {% csrf_token %}
 
         <h3 class="lux-enq__form-title">Demandez des conseils sur les biens de luxe</h3>
@@ -1643,6 +1642,8 @@ Mot-clé : Appartements de luxe aux EAU
               <option value="86">+86</option>
               <option value="49">+49</option>
               <option value="61">+61</option>
+              <option value="33">+33</option>
+              <option value="34">+34</option>
             </select>
             <input type="tel" id="luxPhoneLocal" inputmode="tel"
                    class="{% if enquiry_form.phone.errors %}has-error{% endif %}"
@@ -1667,6 +1668,8 @@ Mot-clé : Appartements de luxe aux EAU
               <option value="1">+1</option>
               <option value="966">+966</option>
               <option value="92">+92</option>
+              <option value="33">+33</option>
+              <option value="34">+34</option>
             </select>
             <input type="tel" id="luxWaLocal" inputmode="tel" placeholder="50 123 4567">
           </div>
