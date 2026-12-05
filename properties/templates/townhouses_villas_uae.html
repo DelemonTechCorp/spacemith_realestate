@@ -193,6 +193,75 @@
   }
   @media (max-width: 420px) { .lux-hero__card { padding: 1.25rem; } }
   @media (prefers-reduced-motion: reduce) { .lux-hero__glow { animation: none; } }
+  /* Language Switcher */
+.lux-language-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.lux-language-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 26px;
+    min-height: 54px;
+    box-sizing: border-box;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 50px;
+    background: rgba(10, 42, 32, 0.85);
+    color: #E6C65C !important;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.lux-language-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #E6C65C;
+}
+
+.lux-language-btn:hover {
+    background: #D4AF37;
+    border-color: #D4AF37;
+    color: #0A2A20 !important;
+}
+
+.lux-language-btn:hover svg {
+    color: #0A2A20;
+}
+
+.lux-language-btn[aria-disabled="true"] {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+    .lux-language-switcher {
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .lux-language-btn {
+        padding: 10px 15px;
+        min-height: 44px;
+        font-size: 13px;
+        gap: 7px;
+    }
+
+    .lux-language-btn svg {
+        width: 17px;
+        height: 17px;
+    }
+}
 </style>
 
 <section class="lux-hero" aria-labelledby="lux-hero-title">
@@ -243,6 +312,65 @@
         </a>
         <a href="tel:+{{ phone_number|default:'971556399212' }}" class="btn-line">Call an advisor</a>
       </div>
+      <!-- Language Switcher -->
+<div class="lux-language-switcher">
+
+    <!-- Spanish -->
+    <a href="{% url 'properties:townhouses_villas_uae_es' %}"
+       class="lux-language-btn"
+       hreflang="es" lang="es">
+
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <ellipse cx="12" cy="12" rx="4" ry="10"/>
+        </svg>
+
+        Español
+    </a>
+
+    <!-- French -->
+    {% url 'properties:townhouses_villas_uae_fr' as french_url %}
+
+    <a {% if french_url %}href="{{ french_url }}"{% else %}aria-disabled="true"{% endif %}
+       class="lux-language-btn"
+       hreflang="fr" lang="fr">
+
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <ellipse cx="12" cy="12" rx="4" ry="10"/>
+        </svg>
+
+        Français
+    </a>
+
+    <!-- Arabic -->
+    {% url 'properties:townhouses_villas_uae_ar' as arabic_url %}
+
+    <a {% if arabic_url %}href="{{ arabic_url }}"{% else %}aria-disabled="true"{% endif %}
+       class="lux-language-btn"
+       hreflang="ar" lang="ar">
+
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <ellipse cx="12" cy="12" rx="4" ry="10"/>
+        </svg>
+
+        العربية
+    </a>
+
+</div>
     </div>
 
     <div class="lux-hero__card reveal" data-delay="120">

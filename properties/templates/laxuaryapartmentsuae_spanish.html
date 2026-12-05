@@ -1,0 +1,1843 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+   SEO (definir en el contexto de la vista `luxury_apartments_uae`; base.html los renderiza):
+     meta_title       = "Apartamentos de lujo en los EAU | Viviendas premium y áticos"
+     meta_description = "Explore apartamentos de lujo en los EAU, residencias de marca, áticos y viviendas frente al mar. Obtenga hoy asesoramiento inmobiliario personalizado de Spacesmith Real Estate."
+     canonical        = "https://spacesmith.ae/luxury-apartments-uae/"
+   Palabra clave principal: Apartamentos de lujo en los EAU
+   Imágenes necesarias en /static/img/:
+     luxury-apartments-hero.webp (1920 x 1080)
+     lux-apt-1.webp ... lux-apt-6.webp (1200 x 800)
+   Actualice los enlaces internos marcados con "LINK".
+{% endcomment %}
+
+{% block body_class %}has-hero{% endblock %}
+
+{% block schema %}
+{{ block.super }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Apartamentos de lujo en los EAU | Viviendas premium y áticos",
+  "description": "Descubra apartamentos de lujo, residencias de marca, viviendas frente al mar y áticos en Dubái, Abu Dabi y el resto de los EAU con el asesoramiento inmobiliario profesional de Spacesmith Real Estate.",
+  "url": "{{ canonical }}",
+  "about": "Apartamentos de lujo en los EAU",
+  "publisher": { "@type": "Organization", "name": "Spacesmith Real Estate", "url": "https://spacesmith.ae/" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Dónde puedo encontrar los mejores apartamentos de lujo en los EAU?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Los apartamentos de lujo en los EAU están disponibles en ubicaciones privilegiadas como Palm Jumeirah, Downtown Dubai, Dubai Marina, Business Bay, Dubai Harbour, Saadiyat Island, Yas Island y Al Marjan Island. La mejor ubicación depende de su estilo de vida, sus objetivos de inversión y su tipo de propiedad preferido." }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Pueden los extranjeros comprar apartamentos de lujo en los EAU?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Sí. Los compradores extranjeros pueden adquirir propiedades de pleno dominio en zonas designadas para la propiedad en Dubái y en determinadas zonas de inversión de otros emiratos. Los compradores deben verificar la estructura de propiedad y los requisitos de registro antes de comprar." }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cumplen los apartamentos de lujo en Dubái los requisitos de la Golden Visa?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Determinadas inversiones inmobiliarias que cumplen los requisitos pueden facilitar la elegibilidad para el programa de residencia dorada de los EAU. La propiedad de un inmueble por sí sola no garantiza automáticamente la aprobación, por lo que los compradores deben confirmar los requisitos más recientes con las autoridades pertinentes de los EAU." }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Es mejor comprar un apartamento de lujo terminado o sobre plano?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Las propiedades terminadas permiten a los compradores inspeccionar la vivienda finalizada y potencialmente mudarse o alquilarla antes. Las propiedades sobre plano pueden ofrecer diseños más nuevos y planes de pago flexibles, pero los compradores deben revisar cuidadosamente el promotor, el calendario de pagos, el avance de la construcción y las condiciones de finalización." }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué son las residencias de marca en los EAU?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Las residencias de marca son viviendas premium asociadas con marcas reconocidas de hostelería, moda, estilo de vida o diseño. Pueden incluir servicios de conserjería, instalaciones de lujo, gestión inmobiliaria y estándares de interiores distintivos, dependiendo del proyecto." }
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block preload %}
+<link rel="preload" as="image" href="{% static 'img/luxuaryhero.webp' %}" type="image/webp" fetchpriority="high">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================================================================
+     ESTILOS COMPARTIDOS
+     ================================================================ -->
+<style>
+  .lux-sec { position: relative; padding-block: 4.5rem; overflow: hidden; }
+  .lux-sec > .container-page { position: relative; z-index: 1; }
+  .lux-sec--light { background: #FAF8F3; }
+  .lux-sec--sand  { background: #F7F3EB; }
+  .lux-sec--white { background: #fff; }
+  .lux-sec--sage  { background: #EFF4EC; }
+  .lux-sec--dark  { background: var(--primary); color: var(--cream); }
+  .lux-sec--deep  { background: var(--primary-dark); color: var(--cream); }
+  @media (max-width: 640px) { .lux-sec { padding-block: 3rem; } }
+
+  .lux-sec .section-title { margin-top: 0; max-width: 40rem; overflow-wrap: break-word; }
+  .lux-sec--dark .section-title, .lux-sec--deep .section-title { color: var(--cream); }
+
+  .lux-p { margin: 1rem 0 0; max-width: 38rem; font-size: 1rem; line-height: 1.8; color: var(--muted-foreground); }
+  .lux-p--lead { font-size: 1.0625rem; color: var(--foreground); }
+  .lux-p a { color: var(--primary-light); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .lux-sec--dark .lux-p, .lux-sec--deep .lux-p { color: rgba(246,242,233,.86); }
+  .lux-sec--dark .lux-p a, .lux-sec--deep .lux-p a { color: var(--gold-light); }
+
+  .lux-note { margin: 1rem 0 0; font-size: .8125rem; font-style: italic; line-height: 1.6; color: var(--muted-foreground); }
+  .lux-sec--dark .lux-note, .lux-sec--deep .lux-note { color: rgba(246,242,233,.68); }
+
+  .lux-cols { display: grid; gap: 2.5rem 4rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) { .lux-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .lux-cta-row { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .875rem; }
+  .lux-sec .btn-gold { white-space: normal; text-align: center; line-height: 1.3; }
+  @media (max-width: 640px) { .lux-cta-row .btn-gold { width: 100%; box-sizing: border-box; } }
+
+  .lux-ico { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .lux-ticks { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .75rem; }
+  .lux-ticks li { display: flex; align-items: flex-start; gap: .75rem; font-size: 1rem; line-height: 1.5; color: var(--foreground); }
+  .lux-ticks svg {
+    flex-shrink: 0; margin-top: .1rem; width: 1.375rem; height: 1.375rem; padding: .25rem; border-radius: 9999px;
+    background: #fff; color: var(--primary-light); box-shadow: inset 0 0 0 1px #D5E2D1;
+    fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .lux-sec--dark .lux-ticks li, .lux-sec--deep .lux-ticks li { color: var(--cream); }
+
+  .lux-chips { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .lux-chips li {
+    display: inline-flex; align-items: center; padding: .45rem .95rem; border-radius: 9999px;
+    font-size: .875rem; font-weight: 500; line-height: 1.3; color: var(--primary);
+    background: #fff; border: 1px solid #D5E2D1;
+  }
+  .lux-sec--dark .lux-chips li, .lux-sec--deep .lux-chips li { background: rgba(246,242,233,.06); border-color: rgba(246,242,233,.25); color: var(--cream); }
+
+  .lux-panel { padding: 2rem; background: #fff; border: 1px solid #E6E0D2; border-radius: .75rem; box-shadow: 0 24px 50px -38px rgba(10,42,32,.35); }
+  .lux-sec--white .lux-panel, .lux-sec--sand .lux-panel { background: #FAF8F3; }
+  .lux-sec--dark .lux-panel, .lux-sec--deep .lux-panel { background: rgba(246,242,233,.05); border-color: rgba(246,242,233,.16); box-shadow: none; }
+  .lux-panel h3 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
+  .lux-sec--dark .lux-panel h3, .lux-sec--deep .lux-panel h3 { color: var(--gold-light); }
+  .lux-panel .lux-ticks li { font-weight: 500; }
+  @media (max-width: 640px) { .lux-panel { padding: 1.5rem 1.25rem; } }
+
+  .lux-eyebrow { display: block; margin-bottom: .75rem; font-size: .75rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #8A6D1E; }
+  .lux-sec--dark .lux-eyebrow, .lux-sec--deep .lux-eyebrow { color: var(--gold); }
+
+  /* Encabezados editoriales de ancho completo para las secciones Destacados y Descubra */
+  .lux-section-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #E6E0D2;
+  }
+  .lux-sec .lux-section-intro .section-title {
+    max-width: none;
+    margin: 0;
+  }
+  .lux-section-intro .lux-p {
+    max-width: none;
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .lux-section-intro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 3rem;
+    }
+    .lux-section-intro .lux-p {
+      padding-left: 1.75rem;
+      border-left: 2px solid var(--gold, #D4AF37);
+    }
+  }
+  #featured-apartments .lux-apts__grid,
+  #discover .lux-disc__grid { width: 100%; }
+  #discover .lux-disc__card .lux-p,
+  #discover > .container-page > .lux-p { max-width: none; }
+
+</style>
+
+
+<!-- ================================================================
+     1. HERO
+     ================================================================ -->
+<style>
+  .lux-hero { position: relative; display: flex; align-items: center; overflow: hidden; background: var(--primary);
+    min-height: 82vh; min-height: 82svh; padding-top: calc(var(--nav-height) + 4.5rem); padding-bottom: 3.5rem; }
+  .lux-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,.65), transparent); }
+  .lux-hero__bg { position: absolute; inset: 0; z-index: 0; }
+  .lux-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .lux-hero__scrim { position: absolute; inset: 0; z-index: 1;
+    background:
+      linear-gradient(90deg, rgba(10,42,32,.90) 0%, rgba(10,42,32,.68) 48%, rgba(10,42,32,.30) 100%),
+      linear-gradient(180deg, rgba(10,42,32,.25) 0%, rgba(10,42,32,0) 30%, rgba(10,42,32,.55) 100%); }
+  .lux-hero__glow { position: absolute; inset: -10%; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+    background:
+      radial-gradient(50% 55% at 92% 4%, rgba(255,214,130,.30), transparent 70%),
+      radial-gradient(60% 40% at 12% 108%, rgba(212,175,55,.16), transparent 70%);
+    animation: luxGlow 14s ease-in-out infinite alternate; }
+  @keyframes luxGlow { 0% { transform: translate3d(0,0,0); opacity: .8; } 100% { transform: translate3d(-2%,1.5%,0); opacity: 1; } }
+
+  .lux-hero__inner { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+  @media (min-width: 1024px) { .lux-hero__inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; } }
+
+  .lux-hero__eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-bottom: 1.5rem; }
+  .lux-hero__by { font-size: .875rem; letter-spacing: .04em; color: rgba(246,242,233,.8); }
+  .lux-hero__title { max-width: 40rem; margin: 0; }
+  .lux-hero__title-main { display: block; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(2.75rem, 6.4vw, 4.5rem); line-height: 1.02; letter-spacing: -.01em; color: var(--cream); }
+  .lux-hero__title-sub { display: block; margin-top: .875rem; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.3; color: var(--gold-light); }
+  .lux-hero__lead { margin-top: 1.5rem; max-width: 35rem; font-size: clamp(.9375rem, 1.8vw, 1.0625rem); line-height: 1.8; color: rgba(246,242,233,.9); }
+
+  .lux-hero__facts { margin: 1.75rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .lux-hero__facts li { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 500; line-height: 1.25; color: var(--cream);
+    border: 1px solid rgba(212,175,55,.45); border-radius: 9999px; padding: .5rem 1rem; background: rgba(10,42,32,.45); }
+  .lux-hero__facts svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--gold); }
+  .lux-hero__cta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .875rem; }
+
+  .lux-hero__card { width: 100%; max-width: 25rem; margin-inline: auto; padding: 1.75rem; background: rgba(10,42,32,.55);
+    border: 1px solid rgba(246,242,233,.18); border-radius: .75rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow-elegant); }
+  @media (min-width: 1024px) { .lux-hero__card { margin-inline: auto 0; } }
+  .lux-hero__card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .lux-hero__card-head p { margin: 0; font-size: .9375rem; font-weight: 600; letter-spacing: .02em; color: var(--gold); }
+  .lux-hero__card-list { list-style: none; margin: 1.125rem 0 0; padding: 0; display: grid; gap: .75rem; }
+  .lux-hero__card-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid rgba(246,242,233,.14); }
+  .lux-hero__card-list li span:first-child { font-size: .875rem; color: rgba(246,242,233,.72); flex-shrink: 0; }
+  .lux-hero__card-list li span:last-child { font-family: var(--font-display); font-size: 1.125rem; font-weight: 500; color: var(--cream); text-align: right; }
+  .lux-hero__card-cta { margin-top: 1.5rem; width: 100%; }
+  .lux-hero__note { margin: .875rem 0 0; font-size: .75rem; line-height: 1.5; color: rgba(246,242,233,.68); text-align: center; }
+
+  @media (max-width: 640px) {
+    .lux-hero { min-height: auto; padding-top: calc(var(--nav-height) + 2.5rem); padding-bottom: 2.5rem; }
+    .lux-hero__scrim { background: linear-gradient(180deg, rgba(10,42,32,.74) 0%, rgba(10,42,32,.86) 55%, rgba(10,42,32,.92) 100%); }
+    .lux-hero__cta { flex-direction: column; }
+    .lux-hero__cta .btn-gold, .lux-hero__cta .btn-line { width: 100%; }
+    .lux-hero__facts li { font-size: .8125rem; padding: .45rem .875rem; }
+  }
+  @media (max-width: 420px) { .lux-hero__card { padding: 1.25rem; } }
+  .lux-hero__languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.lux-hero__languages .lux-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 50px;
+  background: rgba(10, 42, 32, 0.55);
+  color: #f6f2e9;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.lux-lang-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #d4af37;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+
+.lux-hero__languages .lux-lang-btn:hover {
+  background: #d4af37;
+  color: #0a2a20;
+  border-color: #d4af37;
+}
+
+.lux-lang-btn:hover svg {
+  stroke: #0a2a20;
+}
+
+@media (max-width: 640px) {
+  .lux-hero__languages {
+    gap: 8px;
+  }
+
+  .lux-hero__languages .lux-lang-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+  @media (prefers-reduced-motion: reduce) { .lux-hero__glow { animation: none; } }
+</style>
+
+<section class="lux-hero" aria-labelledby="lux-hero-title">
+  <div class="lux-hero__bg">
+    <img src="{% static 'img/luxuaryhero.webp' %}" alt="Apartamentos de lujo en los EAU: residencias frente al mar y áticos en Dubái" width="1920" height="1080" fetchpriority="high" decoding="async">
+  </div>
+  <div class="lux-hero__scrim"></div>
+  <div class="lux-hero__glow" aria-hidden="true"></div>
+
+  <div class="container-page lux-hero__inner">
+    <div>
+      <div class="lux-hero__eyebrow-row">
+        <span class="badge">Terminados y sobre plano</span>
+        <span class="lux-hero__by">Spacesmith Real Estate</span>
+      </div>
+
+      <h1 class="lux-hero__title" id="lux-hero-title">
+        <span class="lux-hero__title-main">Apartamentos de lujo en los EAU</span>
+        <span class="lux-hero__title-sub">Viviendas premium y áticos</span>
+      </h1>
+
+      <p class="lux-hero__lead">
+        Descubra apartamentos de lujo, residencias de marca, viviendas frente al mar y áticos en Dubái,
+        Abu Dabi y el resto de los EAU con el asesoramiento inmobiliario profesional de Spacesmith Real Estate.
+      </p>
+
+      <ul class="lux-hero__facts" aria-label="Datos clave de apartamentos de lujo en los EAU">
+        <li>
+          <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg>
+          Residencias de marca y áticos
+        </li>
+        <li>
+          <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 22c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg>
+          Vida frente al mar
+        </li>
+        <li>
+          <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          Dubái, Abu Dabi y más allá
+        </li>
+      </ul>
+
+      <div class="lux-hero__cta">
+        <a href="#enquiry" class="btn-gold">
+          Consultar ahora
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="tel:+{{ phone_number|default:'971556399212' }}" class="btn-line">Llame a un asesor</a>
+      </div>
+      <!-- Language Switcher -->
+<div class="lux-hero__languages">
+
+  <!-- English -->
+  <a href="{% url 'properties:luxury_apartments_uae' %}"
+     class="lux-lang-btn" hreflang="en" lang="en">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <ellipse cx="12" cy="12" rx="4" ry="10"/>
+      <path d="M2 12h20"/>
+    </svg>
+
+    English
+  </a>
+
+  <!-- French -->
+    <a href="{% url 'properties:luxury_apartments_uae_fr' %}"
+     class="lux-lang-btn" hreflang="fr" lang="fr">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <ellipse cx="12" cy="12" rx="4" ry="10"/>
+      <path d="M2 12h20"/>
+    </svg>
+
+    Français
+  </a>
+
+  <!-- Arabic -->
+     <a href="{% url 'properties:luxury_apartments_uae_ar' %}"
+     class="lux-lang-btn" hreflang="ar" lang="ar">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <ellipse cx="12" cy="12" rx="4" ry="10"/>
+      <path d="M2 12h20"/>
+    </svg>
+
+    العربية
+  </a>
+
+</div>
+    </div>
+
+    <div class="lux-hero__card reveal" data-delay="120">
+      <div class="lux-hero__card-head"><p>Panorama del mercado</p></div>
+      <ul class="lux-hero__card-list">
+        <li><span>Emiratos</span><span>Dubái, Abu Dabi, RAK</span></li>
+        <li><span>Tipos de propiedad</span><span>Apartamentos y áticos</span></li>
+        <li><span>Fase</span><span>Terminados y sobre plano</span></li>
+        <li><span>Residencia dorada</span><span>Desde AED 2M*</span></li>
+      </ul>
+      <a href="#enquiry" class="btn-gold lux-hero__card-cta">Obtenga asesoramiento inmobiliario personalizado</a>
+      <p class="lux-hero__note">*Sujeto a bienes inmuebles que cumplan los requisitos y a los últimos requisitos oficiales.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     2. RESUMEN  (fragmento destacado + introducción)
+     ================================================================ -->
+<style>
+  .lux-about .lux-cols { align-items: center; }
+  .lux-snip { padding: 2rem; background: #fff; border: 1px solid #E6E0D2; border-left: 4px solid var(--gold); border-radius: .75rem; box-shadow: 0 24px 50px -36px rgba(10,42,32,.35); }
+  .lux-snip p { margin: 0; font-size: 1.0625rem; line-height: 1.8; color: var(--foreground); }
+  .lux-snip__title { margin: 0 0 .75rem !important; font-size: .9375rem !important; font-weight: 600; color: var(--primary-light) !important; }
+</style>
+
+<section class="lux-sec lux-sec--light lux-about" id="about" aria-labelledby="lux-about-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-about-title">Apartamentos de lujo en los EAU</h2>
+        <p class="lux-p lux-p--lead">
+          El mercado de apartamentos de lujo en los EAU ofrece a los compradores acceso a algunas de las
+          ubicaciones residenciales más distintivas de la región, desde apartamentos en primera línea de playa
+          y residencias de marca hasta viviendas dúplex, residencias con servicios y amplios áticos.
+        </p>
+        <p class="lux-p">
+          Dubái sigue siendo un importante destino inmobiliario de lujo, mientras que Abu Dabi, Ras Al Khaimah,
+          Sharjah y Ajman ofrecen oportunidades adicionales para los compradores que buscan vivir frente al mar,
+          comunidades premium, propiedad inmobiliaria internacional y valor residencial a largo plazo.
+        </p>
+        <p class="lux-p">
+          Spacesmith Real Estate ayuda a los compradores a comparar propiedades en función de la ubicación, la
+          calidad del promotor, la estructura de propiedad, el estilo de vida, las condiciones de pago y los
+          objetivos individuales de inversión, en lugar de basarse únicamente en afirmaciones publicitarias.
+        </p>
+        <div class="lux-cta-row">
+          <a href="#discover" class="btn-gold">
+            Explorar apartamentos de lujo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <aside class="lux-snip" aria-label="Resumen de apartamentos de lujo en los EAU">
+        <p class="lux-snip__title">Apartamentos de lujo en los EAU de un vistazo</p>
+        <p>
+          Los apartamentos de lujo en los EAU incluyen residencias premium frente al mar, apartamentos de marca,
+          viviendas con servicios, dúplex y áticos en Dubái, Abu Dabi y otros destinos consolidados. Los
+          compradores pueden elegir entre propiedades terminadas y sobre plano, con determinadas propiedades de
+          pleno dominio disponibles para inversores internacionales y bienes inmuebles que cumplen los requisitos
+          y que podrían facilitar las solicitudes de residencia dorada.
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     2B. APARTAMENTOS DE LUJO DESTACADOS EN LOS EAU  (6 tarjetas, sin páginas de detalle)
+     ================================================================ -->
+<style>
+  /* Diseño inspirado en galería: tarjetas grandes, con dos tarjetas destacadas. */
+  #featured-apartments .lux-apts__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  #featured-apartments .lux-apt {
+    display: flex; flex-direction: column; min-width: 0;
+    overflow: hidden; background: #fff;
+    border: 1px solid #E6E0D2; border-radius: .75rem;
+    box-shadow: 0 22px 45px -32px rgba(10,42,32,.42);
+  }
+  #featured-apartments .lux-apt__media {
+    position: relative; aspect-ratio: 4 / 3; min-width: 0;
+    overflow: hidden; background: #E9E4D6;
+  }
+  #featured-apartments .lux-apt__media img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transition: transform .6s ease;
+  }
+  #featured-apartments .lux-apt:hover .lux-apt__media img { transform: scale(1.035); }
+  #featured-apartments .lux-apt__media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 48%, rgba(10,42,32,.82) 100%);
+  }
+  #featured-apartments .lux-apt__tag {
+    position: absolute; z-index: 1; top: 1.125rem; left: 1.125rem;
+    padding: .4rem .9rem; border-radius: 999px;
+    font-size: .8125rem; font-weight: 600;
+    color: var(--primary, #0A2A20); background: var(--gold-light, #F1DFA0);
+  }
+  #featured-apartments .lux-apt__where {
+    position: absolute; z-index: 1; bottom: 1.25rem; left: 1.25rem; right: 1.25rem;
+    display: flex; align-items: center; gap: .5rem; margin: 0;
+    font-size: .9375rem; line-height: 1.4; font-weight: 500; color: #fff;
+  }
+  #featured-apartments .lux-apt__where svg {
+    width: 1.125rem; height: 1.125rem; flex-shrink: 0;
+    fill: none; stroke: var(--gold-light, #F1DFA0); stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  #featured-apartments .lux-apt__body {
+    display: flex; flex-direction: column; flex: 1; min-width: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  #featured-apartments .lux-apt__name {
+    margin: 0; font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.2;
+    font-weight: 600; color: var(--primary, #0A2A20); overflow-wrap: anywhere;
+  }
+  #featured-apartments .lux-apt__dev {
+    margin: .25rem 0 0; font-size: .9375rem; color: var(--muted-foreground, #666);
+  }
+  #featured-apartments .lux-apt__facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0; margin-top: 1.5rem; background: #FAF8F3;
+    border-top: 2px solid var(--gold, #C5A354); border-bottom: 1px solid #E6E0D2;
+  }
+  #featured-apartments .lux-apt__fact { padding: 1rem .7rem; min-width: 0; }
+  #featured-apartments .lux-apt__fact + .lux-apt__fact { border-left: 1px solid #E6E0D2; }
+  #featured-apartments .lux-apt__fact span {
+    display: block; font-size: .8125rem; line-height: 1.35; color: var(--muted-foreground, #666);
+  }
+  #featured-apartments .lux-apt__fact b {
+    display: block; margin-top: .35rem; font-weight: 600;
+    font-size: clamp(.95rem, 1.4vw, 1.125rem); line-height: 1.35;
+    color: var(--primary, #0A2A20); overflow-wrap: anywhere;
+  }
+  #featured-apartments .lux-apt__chips {
+    display: flex; flex-wrap: wrap; gap: .5rem; list-style: none;
+    padding: 0; margin: 1.25rem 0 0;
+  }
+  #featured-apartments .lux-apt__chips li {
+    padding: .45rem .8rem; border-radius: 999px;
+    background: #F5F7F2; border: 1px solid #D5E2D1;
+    color: var(--primary, #0A2A20); font-size: .875rem; font-weight: 500; line-height: 1.4;
+  }
+  #featured-apartments .lux-apt__cta { margin-top: auto; padding-top: 1.5rem; }
+  #featured-apartments .lux-apt__cta .btn-gold {
+    display: flex; width: 100%; min-height: 48px; box-sizing: border-box;
+    justify-content: center; align-items: center; text-align: center;
+  }
+  @media (min-width: 920px) {
+    #featured-apartments .lux-apts__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem;
+    }
+    #featured-apartments .lux-apt:nth-child(3n + 1) {
+      grid-column: 1 / -1; display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__media {
+      aspect-ratio: auto; min-height: 380px;
+    }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__media img { position: absolute; inset: 0; }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__body { justify-content: center; }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__cta { margin-top: 0; }
+  }
+  @media (max-width: 480px) {
+    #featured-apartments .lux-apts__grid { gap: 1.25rem; margin-top: 2rem; }
+    #featured-apartments .lux-apt__facts { grid-template-columns: minmax(0, 1fr); }
+    #featured-apartments .lux-apt__fact {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+      padding: .75rem;
+    }
+    #featured-apartments .lux-apt__fact + .lux-apt__fact { border-left: 0; border-top: 1px solid #E6E0D2; }
+    #featured-apartments .lux-apt__fact b { margin-top: 0; text-align: right; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #featured-apartments .lux-apt__media img { transition: none; }
+    #featured-apartments .lux-apt:hover .lux-apt__media img { transform: none; }
+  }
+  /* Diseño editorial premium — limitado a esta sección */
+  #featured-apartments { background: #f6f2e9; padding-block: clamp(3rem, 6vw, 6rem); }
+  #featured-apartments .lux-featured-intro { text-align: center; max-width: 760px; margin: 0 auto 3rem; }
+  #featured-apartments .lux-featured-intro::before { content: 'LA COLECCIÓN DE LUJO'; display: block; color: #8a6d1e; font-size: .72rem; letter-spacing: .2em; margin-bottom: .75rem; }
+  #featured-apartments .lux-apts__grid { gap: 1.75rem; }
+  #featured-apartments .lux-apt { border-radius: .5rem; box-shadow: 0 12px 32px rgba(10,42,32,.07); }
+  #featured-apartments .lux-apt__media { aspect-ratio: 16 / 10; }
+  #featured-apartments .lux-apt__body { padding: clamp(1.25rem, 3vw, 2.5rem); }
+  #featured-apartments .lux-apt__name { font-size: clamp(1.7rem, 2.6vw, 2.35rem); font-weight: 500; }
+  #featured-apartments .lux-apt__facts { background: transparent; border-top: 1px solid #d4af37; }
+  #featured-apartments .lux-apt__chips li { background: #f6f2e9; border-color: #e5e2da; font-size: .78rem; }
+  #featured-apartments .lux-apt__cta { margin-top: auto; padding-top: 1.5rem; }
+  #featured-apartments .lux-apt__cta .btn-gold {
+    display: flex; width: 100%; min-height: 44px; padding: .75rem 0 0;
+    justify-content: space-between; gap: 1rem; background: transparent;
+    color: #0a2a20; border: 0; border-top: 1px solid #e5e2da;
+    border-radius: 0; font-size: .85rem; font-weight: 600; letter-spacing: .025em;
+    text-align: left; box-shadow: none; white-space: normal;
+  }
+  #featured-apartments .lux-apt__enq::after {
+    content: '\2197'; display: grid; place-items: center; flex: 0 0 36px;
+    width: 36px; height: 36px; border-radius: 50%; background: #0a2a20;
+    color: #e6c65c; font-size: 1.15rem; transition: background .25s, color .25s, transform .25s;
+  }
+  #featured-apartments .lux-apt__cta .btn-gold:hover { color: #8a6d1e; filter: none; background: transparent; }
+  #featured-apartments .lux-apt__enq:hover::after { background: #d4af37; color: #0a2a20; transform: translateY(-2px); }
+  #featured-apartments .lux-note { margin-top: 2rem; text-align: center; }
+  @media (min-width: 920px) {
+    #featured-apartments .lux-apts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    #featured-apartments .lux-apt:nth-child(1), #featured-apartments .lux-apt:nth-child(4) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    #featured-apartments .lux-apt:nth-child(4) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+    #featured-apartments .lux-apt:nth-child(4) .lux-apt__media { grid-column: 2; grid-row: 1; }
+    #featured-apartments .lux-apt:nth-child(4) .lux-apt__body { grid-column: 1; grid-row: 1; }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__media { min-height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #featured-apartments .lux-apt__enq::after { transition: none; }
+    #featured-apartments .lux-apt__enq:hover::after { transform: none; }
+  }
+
+
+  /* Diseño final limitado: independiente de los estilos de introducción compartidos */
+  #featured-apartments { padding-block: clamp(2.75rem, 4.5vw, 4.5rem); }
+  #featured-apartments .lux-featured-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    width: 100%; max-width: none;
+    margin: 0 0 2.5rem; padding: 0 0 1.75rem;
+    text-align: left; border: 0;
+    border-bottom: 1px solid #e5e2da;
+  }
+  #featured-apartments .lux-featured-intro::before,
+  #featured-apartments .lux-featured-intro::after { content: none; display: none; }
+  #featured-apartments .lux-featured-heading { min-width: 0; }
+  #featured-apartments .lux-featured-label {
+    display: block; margin: 0 0 .65rem;
+    color: #8a6d1e; font-size: .72rem;
+    font-weight: 500; letter-spacing: .18em;
+  }
+  #featured-apartments .lux-featured-intro .section-title {
+    width: 100%; max-width: none; margin: 0; padding: 0;
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    line-height: 1.12; text-align: left;
+  }
+  #featured-apartments .lux-featured-summary {
+    width: 100%; max-width: none; margin: 0;
+    padding: 0 0 0 1.5rem; border: 0;
+    border-left: 1px solid #b8952c;
+    font-size: .95rem; line-height: 1.8;
+    color: #46534d; text-align: left;
+  }
+  @media (max-width: 767px) {
+    #featured-apartments .lux-featured-intro {
+      grid-template-columns: minmax(0, 1fr); gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 1.25rem;
+    }
+    #featured-apartments .lux-featured-summary { padding-left: 1rem; }
+  }
+  #featured-apartments .lux-apts__grid { margin-top: 0; gap: 1.5rem; }
+  #featured-apartments .lux-apt__body { padding: clamp(1.25rem, 2.5vw, 2rem); }
+  #featured-apartments .lux-apt__eyebrow {
+    margin: 0 0 .5rem; color: #8a6d1e; font-size: .68rem;
+    font-weight: 600; letter-spacing: .14em; line-height: 1.4;
+  }
+  #featured-apartments .lux-apt__description {
+    margin: .7rem 0 0; color: #46534d; font-size: .9rem; line-height: 1.7;
+  }
+  #featured-apartments .lux-apt__facts { margin-top: 1.1rem; }
+  #featured-apartments .lux-apt__amenity-label {
+    margin: 1rem 0 .45rem; font-size: .72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .09em; color: #0a2a20;
+  }
+  #featured-apartments .lux-apt__chips { margin: 0; }
+  #featured-apartments .lux-apt__cta { padding-top: 1rem; }
+  @media (min-width: 920px) {
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__media { min-height: 340px; }
+    #featured-apartments .lux-apt:nth-child(3n + 1) .lux-apt__body { justify-content: center; }
+  }
+
+</style>
+
+<section class="lux-sec lux-sec--white" id="featured-apartments" aria-labelledby="lux-apts-title">
+  <div class="container-page">
+    <div class="lux-featured-intro">
+      <div class="lux-featured-heading">
+        <span class="lux-featured-label">LA COLECCIÓN DE LUJO</span>
+        <h2 class="section-title" id="lux-apts-title">Apartamentos de lujo destacados en los EAU</h2>
+      </div>
+      <p class="lux-featured-summary">
+        Descubra una colección seleccionada de apartamentos de lujo y residencias excepcionales en Dubái, Abu Dabi y Ras Al Khaimah. Explore ubicaciones distintivas, servicios de estilo de vida y planes de pago.
+      </p>
+    </div>
+
+    <div class="lux-apts__grid">
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/Binghatti Hillcrest.webp' %}" alt="Binghatti Hillcrest en Arjan, Dubái" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Arjan, Dubái, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA CONTEMPORÁNEA</p>
+          <h3 class="lux-apt__name">Binghatti Hillcrest</h3>
+          <p class="lux-apt__dev">Por Binghatti Developers</p>
+          <p class="lux-apt__description">Descubra la vida contemporánea en Arjan, Dubái, con espacios para la relajación y el bienestar cotidiano. Disfrute de un baño refrescante, una carrera matutina o una tranquila sesión de yoga dentro del proyecto.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>AED
+821K</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>40 / 60</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T4 2026</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina para adultos</li><li>Pista para correr</li><li>Zona de yoga</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/Le-Chateau-Pietrus-marina.jpg' %}" alt="Le Château Piétrus en Dubai Islands" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Dubai Islands, Dubái, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA EN LA ISLA</p>
+          <h3 class="lux-apt__name">Le Château Piétrus</h3>
+          <p class="lux-apt__dev">Por Mr. Eight Development</p>
+          <p class="lux-apt__description">Explore un elegante entorno residencial en Dubai Islands, con servicios diseñados para la relajación y el bienestar. Disfrute de zonas de piscina familiares, un jardín de yoga e instalaciones de fitness exclusivas.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>AED 3.9 M</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>35 / 65</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T3 2028</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina principal e infantil</li><li>Jardín de yoga</li><li>Bienestar Technogym</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/everyplacebyelington.webp' %}" alt="Everly Place en Meydan Horizon, Dubái" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Meydan Horizon, Dubái, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA URBANA MODERNA</p>
+          <h3 class="lux-apt__name">Everly Place</h3>
+          <p class="lux-apt__dev">Por Ellington Properties</p>
+          <p class="lux-apt__description">Descubra un estilo de vida residencial moderno en Meydan Horizon, Dubái. Una piscina, una zona de juegos infantil exclusiva y un gimnasio totalmente equipado combinan ocio y bienestar cotidiano.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>AED
+1.9M</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>70 / 30</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T4 2030</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina</li><li>Zona de juegos infantil</li><li>Gimnasio totalmente equipado</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/Waterfront by Missoni.webp' %}" alt="Waterfront by Missoni en Al Reem Island, Abu Dabi" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Al Reem Island, Abu Dabi, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA FRENTE AL MAR</p>
+          <h3 class="lux-apt__name">Waterfront by Missoni</h3>
+          <p class="lux-apt__dev">Por Emirates Developments</p>
+          <p class="lux-apt__description">Viva frente al mar en Al Reem Island, Abu Dabi. Descubra un estilo de vida centrado en la relajación y el ocio, con piscina, acceso a la playa e instalaciones de fitness.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>AED 1.9 M</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>5 / 35 / 60</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T2 2030</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina</li><li>Acceso a playa privada</li><li>Centro de fitness</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/Ritz-Carlton Residences.webp' %}" alt="The Ritz-Carlton Residences en Al Maryah Island" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Al Maryah Island, Abu Dabi, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA URBANA REFINADA</p>
+          <h3 class="lux-apt__name">The Ritz-Carlton Residences</h3>
+          <p class="lux-apt__dev">Por SAAS Properties</p>
+          <p class="lux-apt__description">Explore un estilo de vida residencial refinado en Al Maryah Island, Abu Dabi. Piscina exterior, un estudio de fitness exclusivo e instalaciones de juegos infantiles ofrecen espacios para el ocio y el tiempo en familia.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>Precio bajo consulta</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>40 / 60</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T2 2030</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina exterior</li><li>Estudio de fitness</li><li>Zona de juegos infantil</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="lux-apt">
+        <div class="lux-apt__media">
+          <img src="{% static 'img/oystra.webp' %}" alt="Oystra en Al Marjan Island, Ras Al Khaimah" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="lux-apt__tag">Sobre plano</span>
+          <p class="lux-apt__where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>Al Marjan Island, Ras Al Khaimah, EAU</p>
+        </div>
+        <div class="lux-apt__body">
+          <p class="lux-apt__eyebrow">VIDA COSTERA</p>
+          <h3 class="lux-apt__name">Oystra</h3>
+          <p class="lux-apt__dev">Por Richmind</p>
+          <p class="lux-apt__description">Descubra la vida en una isla en Al Marjan Island, Ras Al Khaimah. Una piscina infinita en la azotea, acceso a playa privada y pabellones de yoga crean espacios acogedores para la relajación y el bienestar.</p>
+
+          <div class="lux-apt__facts">
+            <div class="lux-apt__fact lux-apt__fact--price"><span>Precio desde</span><b>AED 2.9M</b></div>
+            <div class="lux-apt__fact"><span>Plan de pago</span><b>50 / 50</b></div>
+            <div class="lux-apt__fact"><span>Entrega</span><b>T2 2029</b></div>
+          </div>
+
+
+          <p class="lux-apt__amenity-label">Aspectos destacados del estilo de vida</p>
+          <ul class="lux-apt__chips"><li>Piscina infinita en la azotea</li><li>Acceso a playa privada</li><li>Pabellones de yoga</li></ul>
+
+          <div class="lux-apt__cta">
+            <a href="#enquiry" class="btn-gold lux-apt__enq">Consultar ahora</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="lux-note">Los precios, planes de pago, fechas de entrega y especificaciones están sujetos a confirmación por parte del promotor.</p>
+  </div>
+</section>
+
+
+<script>
+(function () {
+  var grid = document.querySelector('.lux-apts__grid');
+  if (!grid) return;
+  grid.querySelectorAll('.lux-apt').forEach(function (card) {
+    var name = card.querySelector('.lux-apt__name').textContent.trim();
+    var loc  = card.querySelector('.lux-apt__where').textContent.trim();
+    var msg  = "Hola, me interesa " + name + " (" + loc + "). Por favor, envíenme los detalles y la disponibilidad.";
+    var e = card.querySelector('.lux-apt__enq');
+    if (e) e.addEventListener('click', function () {
+      var t = document.getElementById('id_message');
+      if (t) t.value = msg;
+    });
+  });
+})();
+</script>
+
+
+<!-- ================================================================
+     3. DESCUBRA APARTAMENTOS DE LUJO EN VENTA EN LOS EAU
+     ================================================================ -->
+<style>
+  .lux-disc__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; }
+  @media (min-width: 900px) { .lux-disc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lux-disc__card { padding: 1.75rem; background: var(--primary); color: var(--cream); border-radius: var(--radius); border-top: 3px solid var(--gold); }
+  .lux-disc__card h3 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; color: var(--cream); }
+  .lux-disc__card .lux-chips { margin-top: 1rem; }
+  .lux-disc__card .lux-chips li { background: rgba(246,242,233,.06); border-color: rgba(246,242,233,.25); color: var(--cream); }
+  .lux-disc__feat { margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+</style>
+
+<section class="lux-sec lux-sec--sand" id="discover" aria-labelledby="lux-disc-title">
+  <div class="container-page">
+    <div class="lux-section-intro">
+      <h2 class="section-title" id="lux-disc-title">Descubra apartamentos de lujo en venta en los EAU</h2>
+      <p class="lux-p lux-p--lead">
+        Los inmuebles residenciales de lujo en los EAU van mucho más allá de los interiores de alta gama. Los
+        compradores buscan cada vez más vistas panorámicas, distribuciones amplias, acabados de diseño, servicios
+        de conserjería, tecnología domótica, piscinas privadas, acceso a la playa y servicios de estilo resort.
+      </p>
+    </div>
+
+    <div class="lux-disc__grid">
+      <article class="lux-disc__card">
+        <h3>Oportunidades destacadas en Dubái</h3>
+        <ul class="lux-chips">
+          <li>Palm Jumeirah</li><li>Downtown Dubai</li><li>Dubai Marina</li><li>Business Bay</li>
+          <li>Dubai Harbour</li><li>Dubai Creek Harbour</li><li>Dubai Hills Estate</li><li>Dubai Islands</li>
+        </ul>
+      </article>
+      <article class="lux-disc__card">
+        <h3>Más allá de Dubái</h3>
+        <ul class="lux-chips">
+          <li>Saadiyat Island</li><li>Yas Island</li><li>Al Reem Island</li><li>Al Marjan Island, Ras Al Khaimah</li>
+        </ul>
+        <p class="lux-p" style="color:rgba(246,242,233,.86)">
+          Estos destinos amplían las opciones para los compradores interesados en vivir frente al mar y en el estilo de vida.
+        </p>
+      </article>
+    </div>
+
+    <!-- <p class="lux-p">
+      {# LINK: actualice a su página de zonas/comunidades #}
+      <a href="/areas/">Explore diferentes zonas y comunidades de los EAU</a> para comparar ubicaciones antes de seleccionar una propiedad.
+    </p> -->
+  </div>
+</section>
+
+
+<!-- ================================================================
+     4. ÁTICOS DE ULTRALUJO
+     ================================================================ -->
+<section class="lux-sec lux-sec--white" id="penthouses" aria-labelledby="lux-pent-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-pent-title">Áticos de ultralujo en venta en Dubái</h2>
+        <p class="lux-p lux-p--lead">
+          Los compradores que buscan áticos de ultralujo en venta en Dubái suelen priorizar la privacidad, las
+          terrazas más amplias, las vistas al perfil urbano o al mar, las especificaciones premium y las
+          configuraciones con un número limitado de unidades.
+        </p>
+        <p class="lux-p">
+          Downtown Dubai, Business Bay, Palm Jumeirah, Dubai Marina y Dubai Harbour se encuentran entre las zonas
+          habitualmente asociadas con la vida en áticos de lujo.
+        </p>
+        <p class="lux-p">
+          El ático adecuado debe evaluarse más allá de su tamaño. La altura de la planta, la orientación, la
+          funcionalidad de la terraza, la privacidad, los gastos de comunidad, la asignación de plazas de
+          aparcamiento, la gestión del edificio y la liquidez de reventa pueden influir en su idoneidad a largo plazo.
+        </p>
+        <div class="lux-cta-row">
+          <a href="#enquiry" class="btn-gold">Solicitar opciones de áticos</a>
+        </div>
+      </div>
+
+      <div class="lux-panel">
+        <h3>Evalúe un ático más allá de su tamaño</h3>
+        <ul class="lux-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Altura de la planta</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Orientación</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Funcionalidad de la terraza</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Privacidad</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gastos de comunidad</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Asignación de plazas de aparcamiento</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gestión del edificio</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Liquidez de reventa</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     5. RESIDENCIAS DE MARCA
+     ================================================================ -->
+<section class="lux-sec lux-sec--dark" id="branded-residences" aria-labelledby="lux-brand-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-brand-title">Residencias de marca en venta en los EAU</h2>
+        <p class="lux-p">
+          Las residencias de marca en venta en los EAU combinan la propiedad residencial con una identidad
+          reconocida en los ámbitos de la hostelería, el estilo de vida, la moda o el diseño.
+        </p>
+        <p class="lux-p">
+          Dependiendo del proyecto, los propietarios pueden beneficiarse de servicios de conserjería,
+          instalaciones gestionadas, equipamientos de estilo hotelero, gestión inmobiliaria y estándares de
+          diseño cuidadosamente controlados.
+        </p>
+        <p class="lux-p">
+          El reconocimiento de la marca por sí solo no debe determinar una compra. Los compradores también deben
+          evaluar los costes operativos, los acuerdos de gestión, los gastos de comunidad, el espacio útil, las
+          condiciones de propiedad y la ubicación del inmueble.
+        </p>
+      </div>
+
+      <div class="lux-panel">
+        <h3>Promotores que configuran el mercado premium</h3>
+        <ul class="lux-chips">
+          <li>Emaar Properties</li><li>Aldar Properties</li><li>Nakheel</li><li>Sobha Realty</li>
+          <li>Binghatti</li><li>DAMAC Properties</li><li>Meraas</li><li>Omniyat</li>
+          <li>Ellington Properties</li><li>Select Group</li><li>RAK Properties</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     6. PRIMERA LÍNEA DE PLAYA / FRENTE AL MAR DUBÁI
+     ================================================================ -->
+<section class="lux-sec lux-sec--light" id="beachfront" aria-labelledby="lux-beach-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-beach-title">Apartamentos de lujo en primera línea de playa en Palm Jumeirah y los distritos costeros de Dubái</h2>
+        <p class="lux-p lux-p--lead">
+          Los apartamentos de lujo en primera línea de playa en Palm Jumeirah siguen siendo atractivos para los
+          compradores que buscan acceso directo a una de las ubicaciones costeras más consolidadas de Dubái.
+        </p>
+        <p class="lux-p">
+          Dependiendo del edificio, los apartamentos de lujo pueden ofrecer vistas panorámicas al golfo Arábigo,
+          acceso a playas privadas, terrazas de ocio, servicios de conserjería e instalaciones de estilo resort.
+        </p>
+      </div>
+      <div>
+        <p class="lux-p" style="margin-top:0">
+          Dubai Marina, Dubai Harbour y Dubai Islands ofrecen opciones adicionales frente al mar. Los compradores
+          que consideran apartamentos de lujo de pleno dominio en Dubai Marina deben comparar la antigüedad del
+          edificio, los estándares de mantenimiento, los gastos de comunidad, las vistas, el acceso y la demanda
+          de alquiler, en lugar de evaluar las propiedades únicamente por su ubicación.
+        </p>
+        <ul class="lux-chips">
+          <li>Palm Jumeirah</li><li>Dubai Marina</li><li>Dubai Harbour</li><li>Dubai Islands</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     7. DOWNTOWN DUBAI
+     ================================================================ -->
+<section class="lux-sec lux-sec--sand" id="downtown" aria-labelledby="lux-down-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-down-title">Apartamentos de alta gama en venta en Downtown Dubai</h2>
+        <p class="lux-p lux-p--lead">
+          Los apartamentos de alta gama en venta en Downtown Dubai atraen a compradores que buscan una ubicación
+          céntrica con acceso a lugares emblemáticos, establecimientos hoteleros, restaurantes, comercios y
+          distritos empresariales.
+        </p>
+        <p class="lux-p">
+          Las propiedades varían considerablemente según la torre, la planta, la orientación y las vistas. Los
+          apartamentos de lujo en venta con vistas al Burj Khalifa pueden captar especial atención de los
+          compradores, pero las vistas despejadas deben verificarse cuidadosamente en lugar de darse por
+          supuestas a partir del material publicitario.
+        </p>
+      </div>
+      <div class="lux-panel">
+        <h3>Lista de verificación de diligencia debida</h3>
+        <p class="lux-p" style="margin-top:.75rem">
+          La eficiencia de la distribución de la unidad, la gestión del edificio, el acceso vial, los gastos de
+          comunidad y el entorno futuro deben seguir formando parte del proceso de diligencia debida.
+        </p>
+        <ul class="lux-chips">
+          <li>Eficiencia de la distribución</li><li>Gestión del edificio</li><li>Acceso vial</li><li>Gastos de comunidad</li><li>Entorno futuro</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     8. ABU DABI
+     ================================================================ -->
+<section class="lux-sec lux-sec--deep" id="abu-dhabi" aria-labelledby="lux-ad-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-ad-title">Residencias de lujo frente al mar en Abu Dabi</h2>
+        <p class="lux-p lux-p--lead" style="color:var(--cream)">
+          El mercado de lujo de los EAU también incluye residencias de lujo frente al mar en Abu Dabi, donde las
+          comunidades planificadas integralmente combinan la vida residencial con infraestructuras culturales,
+          recreativas y comerciales.
+        </p>
+      </div>
+      <div>
+        <p class="lux-p" style="margin-top:0">
+          Saadiyat Island es especialmente reconocida por su estilo de vida costero premium. Los compradores que
+          consideran apartamentos de lujo con vistas al mar en Saadiyat Island pueden evaluar factores como la
+          proximidad a la playa, la planificación de la comunidad, la reputación del promotor, la orientación de
+          la unidad y las instalaciones de estilo de vida.
+        </p>
+        <p class="lux-p">
+          Yas Island y Al Reem Island ofrecen opciones residenciales adicionales para los compradores que
+          consideran Abu Dabi como destino para vivir o invertir.
+        </p>
+        <ul class="lux-chips">
+          <li>Saadiyat Island</li><li>Yas Island</li><li>Al Reem Island</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     9. ÁTICOS EN LAS ALTURAS Y PISCINA PRIVADA
+     ================================================================ -->
+<style>
+  .lux-two { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); margin-top: 2.5rem; }
+  @media (min-width: 900px) { .lux-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } }
+  .lux-two .lux-panel .lux-p { max-width: none; }
+</style>
+
+<section class="lux-sec lux-sec--white" id="sky-penthouses" aria-labelledby="lux-sky-title">
+  <div class="container-page">
+    <h2 class="section-title" id="lux-sky-title">Áticos en las alturas y apartamentos con piscina privada en Dubái</h2>
+
+    <div class="lux-two">
+      <article class="lux-panel">
+        <h3>Áticos en las alturas en Business Bay</h3>
+        <p class="lux-p">
+          Los áticos en las alturas en venta en Business Bay ofrecen una alternativa a Downtown Dubai para los
+          compradores que buscan ubicaciones céntricas, vistas al perfil urbano y residencias de lujo más amplias.
+        </p>
+      </article>
+      <article class="lux-panel">
+        <h3>Apartamentos de lujo con piscina privada</h3>
+        <p class="lux-p">
+          Otra categoría cada vez más especializada es la de los apartamentos de lujo en Dubái con piscina
+          privada. Estas residencias pueden ofrecer mayor privacidad y espacios para disfrutar al aire libre,
+          especialmente en configuraciones de dúplex, áticos y terrazas premium.
+        </p>
+      </article>
+    </div>
+
+    <p class="lux-p">Los compradores deben confirmar lo siguiente antes de comprar un apartamento con piscina privada:</p>
+    <ul class="lux-chips">
+      <li>Responsabilidad de mantenimiento</li><li>Especificaciones de la piscina</li><li>Superficie de la terraza</li><li>Privacidad</li>
+      <li>Medidas de impermeabilización</li><li>Gastos de comunidad aplicables</li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     10. PROPIEDADES TERMINADAS
+     ================================================================ -->
+<section class="lux-sec lux-sec--sage" id="ready" aria-labelledby="lux-ready-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-ready-title">Apartamentos de lujo listos para entrar a vivir en Dubái</h2>
+        <p class="lux-p lux-p--lead">
+          Los apartamentos de lujo listos para entrar a vivir en Dubái son adecuados para los compradores que
+          valoran la inspección física, una ocupación más rápida y un mayor conocimiento de la propiedad terminada.
+        </p>
+        <p class="lux-p">
+          Una residencia terminada permite a los compradores inspeccionar las vistas, la calidad de los
+          acabados, las zonas comunes, las instalaciones y la comunidad circundante antes de comprometerse.
+        </p>
+        <div class="lux-cta-row">
+          {# LINK: actualice a su página de propiedades terminadas #}
+          <a href="https://spacesmith.ae/properties/ready/" class="btn-gold">Ver propiedades terminadas</a>
+        </div>
+      </div>
+      <div>
+        <p class="lux-p" style="margin-top:0">
+          La <a href="https://spacesmith.ae/properties/ready/">selección de propiedades terminadas en Dubái y los EAU</a> de
+          Spacesmith puede ayudar a los compradores a comparar oportunidades ya finalizadas que coincidan con su
+          ubicación y tipo de propiedad preferidos.
+        </p>
+        <p class="lux-p">
+          Las propiedades terminadas también pueden resultar prácticas para los compradores que buscan un uso
+          personal inmediato o un alquiler a corto plazo, dependiendo del estado de la propiedad individual y de
+          las condiciones del mercado.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     11. SOBRE PLANO
+     ================================================================ -->
+<section class="lux-sec lux-sec--light" id="off-plan" aria-labelledby="lux-off-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-off-title">Apartamentos de lujo sobre plano en Dubái con planes de pago</h2>
+        <p class="lux-p lux-p--lead">
+          Para los compradores que priorizan los nuevos lanzamientos y los pagos escalonados, las opciones de
+          planes de pago para apartamentos de lujo sobre plano en Dubái pueden proporcionar acceso a residencias
+          de nuevo diseño antes de su finalización.
+        </p>
+        <p class="lux-p">
+          Las estructuras de pago varían significativamente entre proyectos. La
+          {# LINK: actualice a su página de sobre plano #}
+          <a href="/off-plan/">cartera de propiedades sobre plano</a> de Spacesmith ofrece acceso a proyectos en
+          diferentes comunidades, tipos de propiedades y etapas de finalización.
+        </p>
+        <p class="lux-p">
+          Las compras sobre plano requieren una diligencia debida cuidadosa y no deben elegirse únicamente
+          porque un plan de pago parezca flexible.
+        </p>
+        <div class="lux-cta-row">
+          <a href="https://spacesmith.ae/properties/off-plan" class="btn-gold">Explorar proyectos sobre plano</a>
+        </div>
+      </div>
+      <div class="lux-panel">
+        <h3>Los compradores deben revisar</h3>
+        <ul class="lux-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Condiciones de reserva</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Contrato de compraventa</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Calendario de construcción</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Credenciales del promotor</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Acuerdos de cuentas de garantía</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Hitos de pago</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     12. GOLDEN VISA
+     ================================================================ -->
+<style>
+  .lux-gv__fig { display: flex; align-items: center; gap: 1.25rem; padding: 1.75rem; border: 1px solid rgba(212,175,55,.45); border-radius: .75rem; background: rgba(212,175,55,.07); }
+  .lux-gv__num { font-family: var(--font-display); font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 600; line-height: 1; color: var(--gold); white-space: nowrap; }
+  .lux-gv__fig p { margin: 0; font-size: 1rem; line-height: 1.6; color: rgba(246,242,233,.9); }
+  @media (max-width: 640px) { .lux-gv__fig { flex-direction: column; align-items: flex-start; padding: 1.25rem; } }
+</style>
+
+<section class="lux-sec lux-sec--dark" id="golden-visa" aria-labelledby="lux-gv-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-gv-title">Propiedades de lujo que cumplen los requisitos de la Golden Visa</h2>
+        <p class="lux-p lux-p--lead" style="color:var(--cream)">
+          Las búsquedas de apartamentos de lujo en venta en Dubái que cumplen los requisitos de la Golden Visa
+          requieren especial atención, ya que ser propietario de un inmueble no garantiza automáticamente la
+          aprobación de la residencia.
+        </p>
+        <p class="lux-p">
+          Las directrices federales vigentes sobre la residencia dorada establecen que los inversores
+          inmobiliarios pueden optar a ella cuando cumplen los requisitos aplicables, incluida la propiedad de
+          bienes inmuebles aptos en los EAU con un valor total de al menos 2 millones de AED. Determinadas
+          compras financiadas y compras aprobadas sobre plano que cumplan los requisitos también pueden
+          considerarse conforme a la normativa vigente.
+        </p>
+      </div>
+      <div>
+        <div class="lux-gv__fig">
+          <span class="lux-gv__num">AED 2M</span>
+          <p>Valor total mínimo de los bienes inmuebles aptos en los EAU según las directrices vigentes.</p>
+        </div>
+        <p class="lux-p">
+          La elegibilidad debe comprobarse siempre conforme a los requisitos más recientes de la Autoridad
+          Federal de Identidad, Ciudadanía, Aduanas y Seguridad Portuaria antes de la compra o la solicitud.
+        </p>
+        <p class="lux-p">
+          Los compradores internacionales también deben distinguir entre el pleno dominio y otras estructuras de
+          propiedad. En Dubái, los ciudadanos extranjeros pueden adquirir propiedades de pleno dominio en zonas
+          designadas para la propiedad extranjera.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     13. RESIDENCIAS CON SERVICIOS Y DÚPLEX
+     ================================================================ -->
+<section class="lux-sec lux-sec--white" id="serviced-duplex" aria-labelledby="lux-sd-title">
+  <div class="container-page">
+    <h2 class="section-title" id="lux-sd-title">Residencias exclusivas con servicios y apartamentos dúplex de lujo</h2>
+
+    <div class="lux-two">
+      <article class="lux-panel">
+        <h3>Residencias con servicios</h3>
+        <p class="lux-p">
+          Las residencias exclusivas con servicios en venta en los EAU pueden ser adecuadas para los compradores
+          que valoran las instalaciones gestionadas profesionalmente, los servicios de conserjería y una
+          experiencia de propiedad inspirada en la hotelería.
+        </p>
+      </article>
+      <article class="lux-panel">
+        <h3>Apartamentos dúplex de lujo</h3>
+        <p class="lux-p">
+          Para los compradores que necesitan mayor espacio interior, los apartamentos dúplex de lujo en venta en
+          Dubái pueden ofrecer distribuciones en varios niveles con una separación más clara entre las zonas de
+          estar, entretenimiento y privadas.
+        </p>
+      </article>
+    </div>
+
+    <p class="lux-p">
+      Ambas categorías requieren especial atención a los gastos de comunidad, los acuerdos con operadores, las
+      responsabilidades de gestión, las restricciones de alquiler y los costes recurrentes de propiedad.
+    </p>
+    <ul class="lux-chips">
+      <li>Gastos de comunidad</li><li>Acuerdos con operadores</li><li>Responsabilidades de gestión</li><li>Restricciones de alquiler</li><li>Costes recurrentes de propiedad</li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     14. OPORTUNIDADES DE INVERSIÓN
+     ================================================================ -->
+<section class="lux-sec lux-sec--sand" id="investment" aria-labelledby="lux-inv-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <h2 class="section-title" id="lux-inv-title">Oportunidades de inversión en apartamentos de lujo en los EAU</h2>
+        <p class="lux-p lux-p--lead">La inversión inmobiliaria de lujo debe comenzar con el objetivo del comprador.</p>
+        <p class="lux-p">
+          Algunos inversores priorizan la demanda de alquiler y la amplitud del mercado de inquilinos. Otros se
+          centran en la escasez, la ubicación frente al mar, las residencias de marca, los planes de pago
+          flexibles, el uso personal o la diversificación de la cartera.
+        </p>
+        <p class="lux-p">
+          La revalorización del capital y la rentabilidad del alquiler deben considerarse resultados
+          potenciales y no garantías.
+        </p>
+      </div>
+      <div class="lux-panel">
+        <h3>Factores que conviene revisar</h3>
+        <ul class="lux-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Trayectoria del promotor</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Propiedad de pleno dominio</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gestión inmobiliaria</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gastos de comunidad</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Demanda de alquiler</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Valor de reventa</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Oferta en la zona inmediata</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Calidad de construcción</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Liquidez de salida</li>
+        </ul>
+        <p class="lux-note">No se pueden garantizar la revalorización del capital ni la rentabilidad del alquiler.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     15. POR QUÉ SPACESMITH
+     ================================================================ -->
+<style>
+  .lux-ss__logo { display: block; height: 2.75rem; width: auto; max-width: 11rem; object-fit: contain; margin-bottom: 1.5rem; }
+  @media (min-width: 1024px) { .lux-ss__copy { padding-left: 2.5rem; border-left: 1px solid #E1DACB; } }
+  .lux-ss__copy .lux-p:first-child { margin-top: 0; }
+  .lux-ss__strip { margin-top: 2.5rem; padding: 1.25rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+    background: #fff; border: 1px solid #E6E0D2; border-radius: var(--radius); }
+  .lux-ss__strip p { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--primary); }
+  @media (max-width: 640px) { .lux-ss__strip { padding: 1.125rem; } .lux-ss__strip .btn-gold { width: 100%; box-sizing: border-box; } }
+</style>
+
+<section class="lux-sec lux-sec--light" id="why-spacesmith" aria-labelledby="lux-ss-title">
+  <div class="container-page">
+    <div class="lux-cols">
+      <div>
+        <img class="lux-ss__logo" src="{% static 'img/logo-ss-800.webp' %}" alt="Spacesmith Real Estate" width="176" height="44" loading="lazy" decoding="async">
+        <h2 class="section-title" id="lux-ss-title">Por qué elegir Spacesmith Real Estate</h2>
+      </div>
+      <div class="lux-ss__copy">
+        <p class="lux-p lux-p--lead">
+          Elegir entre apartamentos de lujo, áticos y residencias de marca requiere más que acceso a listados de propiedades.
+        </p>
+        <p class="lux-p">
+          Spacesmith Real Estate ayuda a los compradores a comparar ubicaciones, promotores, estructuras de
+          propiedad, opciones terminadas y sobre plano, condiciones de pago y características de los inmuebles
+          en función de sus requisitos individuales.
+        </p>
+        <p class="lux-p">
+          Para los inversores internacionales, los residentes de los EAU y los compradores de viviendas de lujo,
+          el objetivo es sencillo: identificar propiedades que se ajusten al estilo de vida, los objetivos de
+          propiedad y la estrategia de inversión del comprador, manteniendo un asesoramiento claro y
+          transparente durante todo el proceso de selección de la propiedad.
+        </p>
+      </div>
+    </div>
+
+    <div class="lux-ss__strip">
+      <p>Asesoramiento personalizado sobre apartamentos de lujo, áticos y residencias de marca, en una sola consulta.</p>
+      <a href="#enquiry" class="btn-gold">
+        Consultar ahora
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     16. PREGUNTAS FRECUENTES
+     ================================================================ -->
+<style>
+  .lux-faq {
+    overflow: visible;
+  }
+
+  .lux-faq .lux-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    .lux-faq .lux-cols {
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+
+    .lux-faq__side {
+      position: sticky;
+      top: calc(var(--nav-height, 80px) + 1.5rem);
+    }
+  }
+
+  .lux-faq__list {
+    display: grid;
+    gap: .75rem;
+  }
+
+  .lux-faq details {
+    background: #fff;
+    border: 1px solid #E6E0D2;
+    border-radius: var(--radius);
+    transition: border-color .2s ease;
+  }
+
+  .lux-faq details[open] {
+    border-color: var(--primary-light);
+  }
+
+  .lux-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--primary);
+  }
+
+  .lux-faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lux-faq summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: .6rem;
+    height: .6rem;
+    margin-top: -.25rem;
+    border-right: 2px solid var(--primary-light);
+    border-bottom: 2px solid var(--primary-light);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+  }
+
+  .lux-faq details[open] summary::after {
+    transform: rotate(-135deg);
+    margin-top: .25rem;
+  }
+
+  .lux-faq summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+
+  .lux-faq__a {
+    margin: 0;
+    padding: 0 1.25rem 1.25rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 640px) {
+    .lux-faq summary {
+      font-size: 1.1875rem;
+      padding: 1rem;
+    }
+
+    .lux-faq__a {
+      padding: 0 1rem 1rem;
+    }
+
+    .lux-faq .btn-gold {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lux-faq summary::after,
+    .lux-faq details {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="lux-sec lux-sec--sand lux-faq"
+         id="faq"
+         aria-labelledby="lux-faq-title">
+
+  <div class="container-page">
+    <div class="lux-cols">
+
+      <!-- LADO IZQUIERDO -->
+      <div class="lux-faq__side">
+
+        <h2 class="section-title" id="lux-faq-title">
+          Preguntas frecuentes
+        </h2>
+
+        <div class="lux-cta-row">
+          <a href="#enquiry" class="btn-gold">
+            Consulte a un asesor
+          </a>
+        </div>
+
+      </div>
+
+      <!-- LADO DERECHO -->
+      <div class="lux-faq__list">
+
+        <details name="lux-faq" open>
+          <summary>¿Dónde puedo encontrar los mejores apartamentos de lujo en los EAU?</summary>
+          <p class="lux-faq__a">Los apartamentos de lujo en los EAU están disponibles en ubicaciones privilegiadas como Palm Jumeirah, Downtown Dubai, Dubai Marina, Business Bay, Dubai Harbour, Saadiyat Island, Yas Island y Al Marjan Island. La mejor ubicación depende de su estilo de vida, sus objetivos de inversión y su tipo de propiedad preferido.</p>
+        </details>
+
+        <details name="lux-faq">
+          <summary>¿Pueden los extranjeros comprar apartamentos de lujo en los EAU?</summary>
+          <p class="lux-faq__a">Sí. Los compradores extranjeros pueden adquirir propiedades de pleno dominio en zonas designadas para la propiedad en Dubái y en determinadas zonas de inversión de otros emiratos. Los compradores deben verificar la estructura de propiedad y los requisitos de registro antes de comprar.</p>
+        </details>
+
+        <details name="lux-faq">
+          <summary>¿Cumplen los apartamentos de lujo en Dubái los requisitos de la Golden Visa?</summary>
+          <p class="lux-faq__a">Determinadas inversiones inmobiliarias que cumplen los requisitos pueden facilitar la elegibilidad para el programa de residencia dorada de los EAU. La propiedad de un inmueble por sí sola no garantiza automáticamente la aprobación, por lo que los compradores deben confirmar los requisitos más recientes con las autoridades pertinentes de los EAU.</p>
+        </details>
+
+        <details name="lux-faq">
+          <summary>¿Es mejor comprar un apartamento de lujo terminado o sobre plano?</summary>
+          <p class="lux-faq__a">Las propiedades terminadas permiten a los compradores inspeccionar la vivienda finalizada y potencialmente mudarse o alquilarla antes. Las propiedades sobre plano pueden ofrecer diseños más nuevos y planes de pago flexibles, pero los compradores deben revisar cuidadosamente el promotor, el calendario de pagos, el avance de la construcción y las condiciones de finalización.</p>
+        </details>
+
+        <details name="lux-faq">
+          <summary>¿Qué son las residencias de marca en los EAU?</summary>
+          <p class="lux-faq__a">Las residencias de marca son viviendas premium asociadas con marcas reconocidas de hostelería, moda, estilo de vida o diseño. Pueden incluir servicios de conserjería, instalaciones de lujo, gestión inmobiliaria y estándares de interiores distintivos, dependiendo del proyecto.</p>
+        </details>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- ================================================================
+     17. FORMULARIO DE CONSULTA  (mismos nombres de campo que el formulario de Palm Springs)
+     Envía a la vista `luxury_apartments_uae` -> _handle_landing_enquiry.
+     ================================================================ -->
+<style>
+  .lux-enq { scroll-margin-top: var(--nav-height); }
+  .lux-enq .lux-cols { align-items: center; }
+  .lux-enq__label { margin: 1.5rem 0 0; font-size: .9375rem; font-weight: 600; color: var(--primary); }
+  .lux-enq .lux-ticks { margin-top: .75rem; }
+
+  .lux-enq__contacts { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .625rem; }
+  .lux-enq__contact { display: inline-flex; align-items: center; gap: .6rem; padding: .65rem 1.1rem; border-radius: 9999px;
+    border: 1px solid #CFDCCB; background: rgba(255,255,255,.75); color: var(--primary); font-size: .9375rem; font-weight: 500; line-height: 1.2;
+    transition: background-color .2s ease, border-color .2s ease; }
+  .lux-enq__contact:hover { background: #fff; border-color: var(--primary-light); color: var(--primary); }
+  .lux-enq__contact svg { width: 1rem; height: 1rem; color: var(--primary-light); }
+
+  .lux-enq__form { position: relative; padding: 2rem; background: #fff; color: var(--foreground); border: 1px solid #E1E8DD; border-radius: .75rem; box-shadow: 0 30px 60px -40px rgba(10,42,32,.45); }
+  .lux-enq__form::before { content: ""; position: absolute; left: 2rem; right: 2rem; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+  .lux-enq__form-title { margin: 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; line-height: 1.2; color: var(--primary); }
+  .lux-enq__form-sub { margin: .375rem 0 1.5rem; font-size: .9375rem; line-height: 1.6; color: var(--muted-foreground); }
+
+  .lux-enq__row { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+  @media (min-width: 560px) { .lux-enq__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .lux-f { display: flex; flex-direction: column; gap: .375rem; min-width: 0; margin-bottom: 1rem; }
+  .lux-enq__row .lux-f { margin-bottom: 0; }
+  .lux-f[hidden] { display: none; }
+  .lux-f label { font-size: .8125rem; font-weight: 600; color: var(--primary); }
+  .lux-f input, .lux-f select, .lux-f textarea { width: 100%; height: 3rem; padding: 0 .9rem; border-radius: .5rem; border: 1px solid #DDD5C5; background: #FCFBF8; color: var(--foreground);
+    font: inherit; font-size: .9375rem; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+  .lux-f textarea { height: auto; min-height: 6rem; padding: .75rem .9rem; resize: vertical; line-height: 1.5; }
+  .lux-f input::placeholder, .lux-f textarea::placeholder { color: #6F7A73; }
+  .lux-f input:focus, .lux-f select:focus, .lux-f textarea:focus { outline: none; background: #fff; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(42,107,75,.15); }
+  .lux-f .has-error { border-color: #b3261e; }
+  .lux-err { margin: 0; font-size: .8125rem; color: #b3261e; }
+  .lux-formerr { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: .5rem; background: #FCEDEC; border: 1px solid #F1C7C4; font-size: .875rem; color: #8C1D18; }
+
+  .lux-tel { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: .5rem; }
+  .lux-tel select { padding: 0 .5rem; cursor: pointer; }
+  .lux-wa { display: inline-flex; align-items: center; gap: .5rem; margin: -.25rem 0 1rem; font-size: .875rem; color: var(--muted-foreground); cursor: pointer; }
+  .lux-wa input { width: 1rem; height: 1rem; accent-color: var(--primary-light); }
+  .lux-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .lux-enq__submit { width: 100%; justify-content: center; padding-block: 1rem; font-size: .9375rem; }
+  .lux-enq__privacy { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .875rem 0 0; font-size: .8125rem; color: var(--muted-foreground); text-align: center; }
+  .lux-enq__privacy svg { width: .875rem; height: .875rem; flex-shrink: 0; color: var(--primary-light); }
+  .lux-enq__disc { margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid #D5E2D1; font-size: .8125rem; line-height: 1.7; color: var(--muted-foreground); }
+  .lux-enq__disc strong { color: var(--primary); font-weight: 600; }
+
+  @media (max-width: 767px) {
+    .lux-enq__form { padding: 1.5rem 1.25rem; }
+    .lux-enq__form::before { left: 1.25rem; right: 1.25rem; }
+    .lux-enq__contacts { flex-direction: column; }
+    .lux-enq__contact { justify-content: center; }
+    .lux-enq__disc { margin-top: 2rem; }
+  }
+</style>
+
+<section class="lux-sec lux-sec--sage lux-enq" id="enquiry" aria-labelledby="lux-enq-title">
+  <div class="container-page">
+    <div class="lux-cols">
+
+      <div>
+        <h2 class="section-title" id="lux-enq-title">Consulte sobre apartamentos de lujo en los EAU</h2>
+        <p class="lux-p lux-p--lead">
+          Póngase en contacto con Spacesmith Real Estate para comparar apartamentos de lujo, áticos, residencias
+          de marca y viviendas frente al mar que se ajusten a su estilo de vida, sus objetivos de propiedad y su
+          estrategia de inversión.
+        </p>
+
+        <p class="lux-enq__label">Solicite</p>
+        <ul class="lux-ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Selecciones de propiedades de lujo a medida</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Opciones terminadas y sobre plano</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Planes de pago y asesoramiento sobre la propiedad</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Consulta inmobiliaria</li>
+        </ul>
+
+        <ul class="lux-enq__contacts">
+          <li>
+            <a class="lux-enq__contact" href="tel:+{{ phone_number|default:'971556399212' }}">
+              <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+              {{ contact_phone|default:'+971 55 639 9212' }}
+            </a>
+          </li>
+          <li>
+            <a class="lux-enq__contact" href="https://wa.me/{{ whatsapp_number|default:'971556399212' }}?text=Hola%2C%20me%20interesan%20los%20apartamentos%20de%20lujo%20en%20los%20EAU" target="_blank" rel="noopener noreferrer">
+              <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 10c0 3 2 5 5 5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z"/></svg>
+              Escriba a un asesor por WhatsApp
+            </a>
+          </li>
+        </ul>
+      </div>
+       
+      <form class="lux-enq__form" id="luxForm"
+          method="post"
+          action="{% url 'properties:luxury_apartments_uae_es' %}#enquiry">
+        {% csrf_token %}
+
+        <h3 class="lux-enq__form-title">Solicite asesoramiento sobre propiedades de lujo</h3>
+        <p class="lux-enq__form-sub">Comparta sus datos y un asesor le responderá con opciones adaptadas a su ubicación, presupuesto y tipo de propiedad.</p>
+
+        {% if enquiry_form.non_field_errors %}
+          <div class="lux-formerr">
+            {% for e in enquiry_form.non_field_errors %}<p style="margin:0;">{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="lux-hp" aria-hidden="true">
+          <label for="id_website">Website</label>
+          <input type="text" id="id_website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="lux-enq__row">
+          <div class="lux-f">
+            <label for="id_name">Nombre completo</label>
+            <input type="text" id="id_name" name="name"
+                   class="{% if enquiry_form.name.errors %}has-error{% endif %}"
+                   value="{{ enquiry_form.name.value|default:'' }}"
+                   placeholder="Su nombre" autocomplete="name" required>
+            {% for e in enquiry_form.name.errors %}<p class="lux-err">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="lux-f">
+            <label for="id_email">Correo electrónico</label>
+            <input type="email" id="id_email" name="email"
+                   class="{% if enquiry_form.email.errors %}has-error{% endif %}"
+                   value="{{ enquiry_form.email.value|default:'' }}"
+                   placeholder="you@email.com" autocomplete="email" required>
+            {% for e in enquiry_form.email.errors %}<p class="lux-err">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="lux-f">
+          <label for="luxPhoneLocal">Teléfono</label>
+          <div class="lux-tel">
+            <select id="luxPhoneCode" aria-label="Prefijo del país">
+              <option value="971" selected>+971</option>
+              <option value="91">+91</option>
+              <option value="44">+44</option>
+              <option value="1">+1</option>
+              <option value="966">+966</option>
+              <option value="974">+974</option>
+              <option value="965">+965</option>
+              <option value="92">+92</option>
+              <option value="880">+880</option>
+              <option value="94">+94</option>
+              <option value="20">+20</option>
+              <option value="7">+7</option>
+              <option value="86">+86</option>
+              <option value="49">+49</option>
+              <option value="61">+61</option>
+              <option value="34">+34</option>
+              <option value="33">+33</option>
+            </select>
+            <input type="tel" id="luxPhoneLocal" inputmode="tel"
+                   class="{% if enquiry_form.phone.errors %}has-error{% endif %}"
+                   placeholder="50 123 4567" autocomplete="tel-national" required>
+          </div>
+          <input type="hidden" name="phone" id="id_phone" value="{{ enquiry_form.phone.value|default:'' }}">
+          {% for e in enquiry_form.phone.errors %}<p class="lux-err">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label class="lux-wa">
+          <input type="checkbox" id="luxWaSame" checked>
+          El número de WhatsApp es el mismo
+        </label>
+
+        <div class="lux-f" id="luxWaWrap" hidden>
+          <label for="luxWaLocal">WhatsApp</label>
+          <div class="lux-tel">
+            <select id="luxWaCode" aria-label="Prefijo de WhatsApp">
+              <option value="971" selected>+971</option>
+              <option value="91">+91</option>
+              <option value="44">+44</option>
+              <option value="1">+1</option>
+              <option value="966">+966</option>
+              <option value="92">+92</option>
+              <option value="34">+34</option>
+              <option value="33">+33</option>
+            </select>
+            <input type="tel" id="luxWaLocal" inputmode="tel" placeholder="50 123 4567">
+          </div>
+        </div>
+        <input type="hidden" name="whatsapp" id="id_whatsapp" value="{{ enquiry_form.whatsapp.value|default:'' }}">
+        {% for e in enquiry_form.whatsapp.errors %}<p class="lux-err">{{ e }}</p>{% endfor %}
+
+        <div class="lux-f">
+          <label for="id_message">Mensaje (opcional)</label>
+          <textarea id="id_message" name="message"
+                    placeholder="Ej.: busco un ático terminado de 3 dormitorios en Palm Jumeirah">{{ enquiry_form.message.value|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-gold lux-enq__submit">Solicite asesoramiento sobre propiedades de lujo</button>
+
+        <p class="lux-enq__privacy">
+          <svg class="lux-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Sin spam. Sus datos se quedan con Spacesmith Real Estate.
+        </p>
+      </form>
+
+    </div>
+
+    <p class="lux-enq__disc">
+      <strong>Aviso legal:</strong> Todos los detalles de las propiedades, las normas de propiedad, los
+      requisitos de la residencia dorada, los precios, los planes de pago y la disponibilidad están sujetos a
+      confirmación oficial por parte del promotor correspondiente y de las autoridades de los EAU, y pueden
+      cambiar sin previo aviso. No se pueden garantizar la revalorización del capital ni la rentabilidad del alquiler.
+    </p>
+  </div>
+</section>
+
+<script>
+(function () {
+  var form = document.getElementById('luxForm');
+  if (!form) return;
+
+  var code  = document.getElementById('luxPhoneCode');
+  var local = document.getElementById('luxPhoneLocal');
+  var out   = document.getElementById('id_phone');
+  var same  = document.getElementById('luxWaSame');
+  var wrap  = document.getElementById('luxWaWrap');
+  var wCode = document.getElementById('luxWaCode');
+  var wLoc  = document.getElementById('luxWaLocal');
+  var wOut  = document.getElementById('id_whatsapp');
+
+  function digits(v) { return (v || '').replace(/\D/g, '').replace(/^0+/, ''); }
+
+  function syncPhone() {
+    var n = digits(local.value);
+    out.value = n ? '+' + code.value + n : '';
+    if (same.checked) wOut.value = out.value;
+  }
+  function syncWa() {
+    if (same.checked) { wOut.value = out.value; return; }
+    var n = digits(wLoc.value);
+    wOut.value = n ? '+' + wCode.value + n : '';
+  }
+  /* tras un POST fallido, separa "+971501234567" en prefijo + número local */
+  function restore(hidden, sel, box) {
+    var v = (hidden.value || '').replace(/\D/g, '');
+    if (!v) return;
+    var opts = Array.prototype.slice.call(sel.options)
+      .map(function (o) { return o.value; })
+      .sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < opts.length; i++) {
+      if (v.indexOf(opts[i]) === 0) { sel.value = opts[i]; box.value = v.slice(opts[i].length); return; }
+    }
+    box.value = v;
+  }
+
+  restore(out, code, local);
+  restore(wOut, wCode, wLoc);
+  if (wOut.value && wOut.value !== out.value) { same.checked = false; wrap.hidden = false; }
+
+  ['input', 'change'].forEach(function (ev) {
+    local.addEventListener(ev, syncPhone);
+    code.addEventListener(ev, syncPhone);
+    wLoc.addEventListener(ev, syncWa);
+    wCode.addEventListener(ev, syncWa);
+  });
+  same.addEventListener('change', function () { wrap.hidden = same.checked; syncWa(); });
+  form.addEventListener('submit', function () { syncPhone(); syncWa(); });
+
+  syncPhone();
+
+  if (form.querySelector('.lux-err, .lux-formerr')) {
+    document.getElementById('enquiry').scrollIntoView({ behavior: 'smooth' });
+  }
+})();
+</script>
+
+{% endblock %}

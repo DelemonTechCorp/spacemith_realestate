@@ -4745,3 +4745,821 @@ def townhouses_villas_uae(request):
             seo_report if settings.DEBUG else None
         ),
     })
+
+
+# ============================================================
+# APARTAMENTOS DE LUJO EN LOS EAU — PÁGINA SEO EN ESPAÑOL
+# ============================================================
+#
+# 1) Pegue este bloque en properties/views.py, justo debajo de la vista
+#    en inglés `luxury_apartments_uae`.
+#
+# 2) Añada esta línea en properties/urls.py, en "LANDING PAGES",
+#    ENCIMA del catch-all property_detail (que debe quedar el último):
+#
+#       path('es/apartamentos-de-lujo-eau/', views.luxury_apartments_uae_es, name='luxury_apartments_uae_es'),
+#
+# 3) Plantilla: templates/laxuaryapartmentsuae_spanish.html
+#    IMPORTANTE: dentro de esa plantilla, el <form> debe enviar a la URL
+#    española (si no, el formulario se enviaría a la página en inglés):
+#
+#       action="{% url 'properties:luxury_apartments_uae_es' %}#enquiry"
+#
+# ------------------------------------------------------------
+
+# --- Textos SEO (edite aquí, en ningún otro sitio) ----------
+LUXAPT_ES_META_TITLE = (
+    'Apartamentos de lujo en los EAU | Viviendas premium y áticos'
+)
+LUXAPT_ES_META_DESCRIPTION = (
+    'Explore apartamentos de lujo en los EAU, residencias de marca, '
+    'áticos y viviendas frente al mar. Obtenga hoy asesoramiento '
+    'inmobiliario personalizado de Spacesmith Real Estate.'
+)
+LUXAPT_ES_EXCERPT = (
+    'Descubra apartamentos de lujo, residencias de marca, viviendas '
+    'frente al mar y áticos en Dubái, Abu Dabi y el resto de los EAU '
+    'con el asesoramiento inmobiliario profesional de Spacesmith Real Estate.'
+)
+
+
+def luxury_apartments_uae_es(request):
+    """
+    Apartamentos de lujo en los EAU — landing page en español.
+
+    Misma lógica que la vista en inglés, pero con:
+    - plantilla en español
+    - metadatos SEO en español
+    - URL canónica propia (/es/apartamentos-de-lujo-eau/)
+    - formulario que redirige a la página en español
+    """
+
+    # 1. Página de categoría: no hay una propiedad concreta
+    property_obj = None
+
+    # 2. Formulario de consulta
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Envío del formulario
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (Spanish)',
+            page_title='Apartamentos de lujo en los EAU',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_es')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. URL canónica (se construye desde el nombre de la URL)
+    #    Resultado: https://spacesmith.ae/es/apartamentos-de-lujo-eau/
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # URL de la versión en inglés (para hreflang)
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # 5. Meta título y descripción
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Apartamentos de lujo en los EAU'),
+        LUXAPT_ES_META_TITLE,
+        LUXAPT_ES_META_DESCRIPTION,
+    )
+
+    # Red de seguridad: esta página debe usar siempre los textos definidos arriba.
+    meta_title = LUXAPT_ES_META_TITLE
+    meta_description = LUXAPT_ES_META_DESCRIPTION
+    seo_title = LUXAPT_ES_META_TITLE
+
+    # 6. Imagen Open Graph
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Renderizar la página
+    return render(request, 'laxuaryapartmentsuae_spanish.html', {
+
+        # Propiedad (ninguna en una página de categoría)
+        'property': property_obj,
+
+        # Formulario
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Apartamentos de lujo en los EAU',
+        'excerpt': LUXAPT_ES_EXCERPT,
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'lang_code': 'es',
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # Diagnóstico SEO (solo en desarrollo)
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+
+
+# ============================================================
+# LUXURY APARTMENTS IN UAE — FRENCH SEO LANDING PAGE
+# ============================================================
+
+LUXAPT_FR_META_TITLE = (
+    'Appartements de luxe aux EAU | Penthouses et résidences'
+)
+
+LUXAPT_FR_META_DESCRIPTION = (
+    'Explorez les appartements de luxe aux EAU, les résidences de marque, '
+    'les penthouses et les logements en bord de mer. '
+    'Bénéficiez dès aujourd’hui de conseils immobiliers personnalisés '
+    'de Spacesmith Real Estate.'
+)
+
+LUXAPT_FR_EXCERPT = (
+    'Découvrez des appartements de luxe, des résidences de marque, '
+    'des logements en bord de mer et des penthouses à Dubaï, '
+    'à Abou Dhabi et dans le reste des EAU, avec les conseils '
+    'immobiliers professionnels de Spacesmith Real Estate.'
+)
+
+
+def luxury_apartments_uae_fr(request):
+    """
+    Luxury Apartments in UAE — French landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (French)',
+            page_title='Appartements de luxe aux EAU',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_fr')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_fr")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(pk=0, title='Appartements de luxe aux EAU'),
+        LUXAPT_FR_META_TITLE,
+        LUXAPT_FR_META_DESCRIPTION,
+    )
+
+    meta_title = LUXAPT_FR_META_TITLE
+    meta_description = LUXAPT_FR_META_DESCRIPTION
+    seo_title = LUXAPT_FR_META_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Render French landing page
+    return render(request, 'laxuaryapartmentsuae_french.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'Appartements de luxe aux EAU',
+        'excerpt': LUXAPT_FR_EXCERPT,
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+        'lang_code': 'fr',
+
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'fr_FR',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+# ============================================================
+# LUXURY APARTMENTS IN UAE — ARABIC SEO LANDING PAGE
+# ============================================================
+
+LUXAPT_AR_META_TITLE = (
+    'شقق فاخرة في الإمارات | منازل راقية وشقق بنتهاوس'
+)
+
+LUXAPT_AR_META_DESCRIPTION = (
+    'استكشف الشقق الفاخرة في الإمارات والمساكن ذات العلامات التجارية '
+    'وشقق البنتهاوس والمنازل المطلة على الواجهة البحرية. '
+    'احصل اليوم على إرشادات عقارية مخصصة من سبيس سميث العقارية.'
+)
+
+LUXAPT_AR_EXCERPT = (
+    'اكتشف الشقق الفاخرة والمساكن ذات العلامات التجارية '
+    'والمنازل المطلة على الواجهة البحرية وشقق البنتهاوس '
+    'في دبي وأبوظبي وسائر الإمارات، '
+    'مع إرشادات عقارية احترافية من سبيس سميث العقارية.'
+)
+
+
+def luxury_apartments_uae_ar(request):
+    """
+    Luxury Apartments in UAE — Arabic landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Luxury Apartments UAE Landing Page (Arabic)',
+            page_title='شقق فاخرة في الإمارات العربية المتحدة',
+            redirect_url=(
+                f"{reverse('properties:luxury_apartments_uae_ar')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Arabic canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_ar")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_es")}'
+    )
+
+    # French canonical URL
+    canonical_fr = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:luxury_apartments_uae_fr")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(
+            pk=0,
+            title='شقق فاخرة في الإمارات العربية المتحدة'
+        ),
+        LUXAPT_AR_META_TITLE,
+        LUXAPT_AR_META_DESCRIPTION,
+    )
+
+    meta_title = LUXAPT_AR_META_TITLE
+    meta_description = LUXAPT_AR_META_DESCRIPTION
+    seo_title = LUXAPT_AR_META_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/luxuaryhero.webp'
+    )
+
+    # 7. Render Arabic landing page
+    return render(request, 'laxuaryapartmentsuae_arabic.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': 'شقق فاخرة في الإمارات العربية المتحدة',
+        'excerpt': LUXAPT_AR_EXCERPT,
+
+        # Canonical URLs
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+        'canonical_fr': canonical_fr,
+
+        # Language
+        'lang_code': 'ar',
+
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'ar_AE',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+# ============================================================
+# TOWNHOUSES AND VILLAS IN UAE — SPANISH SEO LANDING PAGE
+# ============================================================
+
+# SEO Title
+THV_ES_SEO_TITLE = (
+    'Casas adosadas y villas en los EAU | Lujo y sobre plano'
+)
+
+# Meta Title
+THV_ES_META_TITLE = (
+    'Casas adosadas y villas en venta en los EAU | Spacesmith'
+)
+
+# Meta Description
+THV_ES_META_DESCRIPTION = (
+    'Explore casas adosadas y villas en los EAU, desde viviendas '
+    'de lujo en Dubái hasta propiedades sobre plano y listas para '
+    'habitar en comunidades exclusivas. Encuentre su hogar ideal '
+    'con Spacesmith.'
+)
+
+# Primary Keyword
+THV_ES_META_KEYWORDS = (
+    'Casas adosadas y villas en los EAU'
+)
+
+# Search Intent
+THV_ES_SEARCH_INTENT = (
+    'Transaccional, comercial e informativa'
+)
+
+# Excerpt
+THV_ES_EXCERPT = (
+    'Descubra excepcionales casas adosadas y villas en los EAU, '
+    'incluidas residencias de lujo, viviendas frente al agua, '
+    'comunidades familiares y proyectos sobre plano con planes '
+    'de pago flexibles. Explore oportunidades inmobiliarias '
+    'adaptadas a su estilo de vida y objetivos de inversión.'
+)
+
+
+def townhouses_villas_uae_es(request):
+    """
+    Casas adosadas y villas en los EAU — Spanish landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Townhouses and Villas UAE Landing Page (Spanish)',
+            page_title='Casas adosadas y villas en los EAU',
+            redirect_url=(
+                f"{reverse('properties:townhouses_villas_uae_es')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Spanish canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_es")}'
+    )
+
+    # English canonical URL for hreflang
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(
+            pk=0,
+            title='Casas adosadas y villas en los EAU'
+        ),
+        THV_ES_META_TITLE,
+        THV_ES_META_DESCRIPTION,
+    )
+
+    # Preserve the original SEO content
+    meta_title = THV_ES_META_TITLE
+    meta_description = THV_ES_META_DESCRIPTION
+    seo_title = THV_ES_SEO_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/townvillaheroimg.webp'
+    )
+
+    # 7. Render Spanish landing page
+    return render(request, 'townhouses_villas_uae_spanish.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Enquiry form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': THV_ES_META_KEYWORDS,
+        'search_intent': THV_ES_SEARCH_INTENT,
+        'excerpt': THV_ES_EXCERPT,
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'lang_code': 'es',
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+
+    # ============================================================
+# TOWNHOUSES AND VILLAS IN UAE — FRENCH SEO LANDING PAGE
+# ============================================================
+
+THV_FR_SEO_TITLE = (
+    'Maisons de ville et villas aux EAU | Luxe et sur plan'
+)
+
+THV_FR_META_TITLE = (
+    'Maisons de ville et villas à vendre aux EAU | Spacesmith'
+)
+
+THV_FR_META_DESCRIPTION = (
+    'Découvrez les maisons de ville et villas aux EAU, '
+    'des résidences de luxe à Dubaï aux biens sur plan et achevés '
+    'dans des communautés haut de gamme. '
+    'Trouvez votre logement idéal avec Spacesmith.'
+)
+
+THV_FR_PRIMARY_KEYWORD = (
+    'Maisons de ville et villas aux EAU'
+)
+
+THV_FR_SEARCH_INTENT = (
+    'Transactionnelle, commerciale et informationnelle'
+)
+
+THV_FR_EXCERPT = (
+    'Découvrez des maisons de ville et villas exceptionnelles aux EAU, '
+    'notamment des résidences de luxe, des logements en bord de mer, '
+    'des communautés adaptées aux familles et des programmes sur plan '
+    'avec des modalités de paiement flexibles. '
+    'Explorez les opportunités immobilières adaptées à votre mode de vie '
+    'et à vos objectifs d’investissement.'
+)
+
+
+def townhouses_villas_uae_fr(request):
+    """
+    Townhouses and Villas in UAE — French landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Townhouses and Villas UAE Landing Page (French)',
+            page_title='Maisons de ville et villas aux EAU',
+            redirect_url=(
+                f"{reverse('properties:townhouses_villas_uae_fr')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. French canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_fr")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_es")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(
+            pk=0,
+            title='Maisons de ville et villas aux EAU'
+        ),
+        THV_FR_META_TITLE,
+        THV_FR_META_DESCRIPTION,
+    )
+
+    meta_title = THV_FR_META_TITLE
+    meta_description = THV_FR_META_DESCRIPTION
+    seo_title = THV_FR_SEO_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/townvillaheroimg.webp'
+    )
+
+    # 7. Render French landing page
+    return render(request, 'townhouses_villas_uae_french.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': THV_FR_PRIMARY_KEYWORD,
+        'search_intent': THV_FR_SEARCH_INTENT,
+        'excerpt': THV_FR_EXCERPT,
+
+        # Canonical URLs
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+
+        # Language
+        'lang_code': 'fr',
+
+        # Robots
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'fr_FR',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })
+
+
+    # ============================================================
+# TOWNHOUSES AND VILLAS IN UAE — ARABIC SEO LANDING PAGE
+# ============================================================
+
+THV_AR_SEO_TITLE = (
+    'التاون هاوس والفلل في الإمارات | منازل فاخرة وعلى المخطط'
+)
+
+THV_AR_META_TITLE = (
+    'تاون هاوس وفلل للبيع في الإمارات | Spacesmith'
+)
+
+THV_AR_META_DESCRIPTION = (
+    'استكشف التاون هاوس والفلل في الإمارات، '
+    'من المنازل الفاخرة في دبي إلى العقارات الجاهزة '
+    'وعلى المخطط في المجمعات الراقية. '
+    'اعثر على منزلك المثالي مع Spacesmith.'
+)
+
+THV_AR_PRIMARY_KEYWORD = (
+    'التاون هاوس والفلل في الإمارات العربية المتحدة'
+)
+
+THV_AR_SEARCH_INTENT = (
+    'إتمام المعاملات، والبحث التجاري والمعلوماتي'
+)
+
+THV_AR_EXCERPT = (
+    'اكتشف منازل تاون هاوس وفللاً استثنائية في أنحاء الإمارات، '
+    'بما فيها المساكن الفاخرة والمنازل المطلة على الواجهات المائية '
+    'والمجمعات المناسبة للعائلات والمشاريع على المخطط '
+    'ذات خطط الدفع المرنة. '
+    'استكشف الفرص العقارية التي تناسب نمط حياتك وأهدافك الاستثمارية.'
+)
+
+
+def townhouses_villas_uae_ar(request):
+    """
+    Townhouses and Villas in UAE — Arabic landing page.
+    """
+
+    # 1. Property
+    property_obj = None
+
+    # 2. Enquiry form
+    enquiry_form = PropertyEnquiryForm()
+
+    # 3. Handle form submission
+    if request.method == 'POST':
+
+        enquiry_form, response = _handle_landing_enquiry(
+            request,
+            property_obj=property_obj,
+            source='Townhouses and Villas UAE Landing Page (Arabic)',
+            page_title='التاون هاوس والفلل في الإمارات العربية المتحدة',
+            redirect_url=(
+                f"{reverse('properties:townhouses_villas_uae_ar')}#enquiry"
+            ),
+        )
+
+        if response is not None:
+            return response
+
+    # 4. Arabic canonical URL
+    canonical = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_ar")}'
+    )
+
+    # English canonical URL
+    canonical_en = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae")}'
+    )
+
+    # Spanish canonical URL
+    canonical_es = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_es")}'
+    )
+
+    # French canonical URL
+    canonical_fr = (
+        f'{SITE_URL.rstrip("/")}'
+        f'{reverse("properties:townhouses_villas_uae_fr")}'
+    )
+
+    # 5. SEO metadata
+    meta_title, meta_description, seo_report = _audit_seo(
+        Property(
+            pk=0,
+            title='التاون هاوس والفلل في الإمارات العربية المتحدة'
+        ),
+        THV_AR_META_TITLE,
+        THV_AR_META_DESCRIPTION,
+    )
+
+    meta_title = THV_AR_META_TITLE
+    meta_description = THV_AR_META_DESCRIPTION
+    seo_title = THV_AR_SEO_TITLE
+
+    # 6. Open Graph image
+    og_image = (
+        f'{SITE_URL.rstrip("/")}/static/img/townvillaheroimg.webp'
+    )
+
+    # 7. Render Arabic landing page
+    return render(request, 'townhouses_villas_uae_arabic.html', {
+
+        # Property
+        'property': property_obj,
+
+        # Form
+        'enquiry_form': enquiry_form,
+
+        # SEO
+        'seo_title': seo_title,
+        'meta_title': meta_title,
+        'meta_description': meta_description,
+        'meta_keywords': THV_AR_PRIMARY_KEYWORD,
+        'search_intent': THV_AR_SEARCH_INTENT,
+        'excerpt': THV_AR_EXCERPT,
+
+        # Canonical URLs
+        'canonical': canonical,
+        'canonical_en': canonical_en,
+        'canonical_es': canonical_es,
+        'canonical_fr': canonical_fr,
+
+        # Language
+        'lang_code': 'ar',
+        'text_direction': 'rtl',
+
+        # Robots
+        'robots': (
+            'index, follow, '
+            'max-image-preview:large, max-snippet:-1'
+        ),
+
+        # Open Graph
+        'og_type': 'website',
+        'og_image': og_image,
+        'og_locale': 'ar_AE',
+
+        # SEO report
+        'seo_report': (
+            seo_report if settings.DEBUG else None
+        ),
+    })

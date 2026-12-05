@@ -57,8 +57,15 @@ class StaticPagesSitemap(Sitemap):
             {'path': '/properties/palm-springs-by-nakheel/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/the-arts-district-by-binghatti/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/the-grounds-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
-            {'path': '/properties/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/es/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/fr/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/ar/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/es/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/fr/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/ar/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            
             
             
 
