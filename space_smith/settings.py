@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'main',
     'properties',
     'blogs',
+    'blog_automation',
 ]
 
 SITE_ID = 1
@@ -392,3 +393,12 @@ XOPP_CRM_API_TOKEN = config('XOPP_CRM_API_TOKEN', default='')
 
 XOPP_CRM_ENABLED = config('XOPP_CRM_ENABLED', default=False, cast=bool)
 
+
+
+# Blog automation
+GROQ_API_KEY      = config('GROQ_API_KEY', default='')
+GROQ_WRITER_MODEL = config('GROQ_WRITER_MODEL', default='openai/gpt-oss-120b')
+GROQ_FAST_MODEL   = config('GROQ_FAST_MODEL',   default='openai/gpt-oss-20b')
+BLOG_AUTOMATION_AUTHOR = 'Spacesmith Team'   # a BlogAuthor name; else first active author
+BLOG_PUBLISH_TIMEZONE  = 'Asia/Dubai'        # TIME_ZONE is UTC, slots use Dubai time
+BLOG_PUBLISH_TIME      = (9, 0)              # planned publish time for drafts

@@ -149,7 +149,12 @@
   overflow: hidden;
   background: var(--secondary);
 }
-.bd-figure img { width: 100%; height: auto; }
+.bd-figure img { display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center; }
 .bd-figure figcaption {
   padding: .875rem 1.25rem;
   border-top: 1px solid var(--border);
@@ -354,9 +359,23 @@
 
 /* Images */
 .bd-content img {
-  width: 100% !important;
-  height: auto !important;
-  max-width: 100% !important;
+  display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 450px !important;
+    object-fit: contain;
+    border-radius: var(--radius);
+    margin: 2rem auto;
+}
+
+
+/* Mobile responsiveness */
+@media (max-width: 767px) {
+    .bd-content img {
+        max-height: 300px !important;
+        margin: 1.25rem auto;
+    }
 }
 
 /* Tables */

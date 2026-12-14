@@ -162,6 +162,7 @@ class BlogPost(models.Model):
     def get_related_posts(self, limit=3):
         return BlogPost.objects.filter(
             is_published=True,
+            publish_date__lte=timezone.now(),   # hide scheduled posts until live
             author=self.author
         ).exclude(id=self.id)[:limit]
 
