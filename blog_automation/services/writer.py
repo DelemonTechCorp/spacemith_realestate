@@ -1,10 +1,11 @@
-"""Prompts and checks for one article: plan -> write -> sanitize -> fit length.
-
-House rules for Spacesmith:
-  * ~1500 words per article (TARGET_WORDS), accepted between MIN_WORDS and MAX_WORDS
-  * NO pricing: no AED / $ amounts, no price per sq ft, no rents, no yield or
-    ROI percentages, no fee amounts. Prices change and the AI invents them.
-  * UAE market only (no India-specific content).
+"""Company-standard blog writer (the senior's writer.py), used as is, with four
+Spacesmith additions marked "SPACESMITH":
+  1. Dubai facts and the correct buying process in the rules
+  2. no invented project / tower names in the rules
+  3. the title must contain the main keyword (otherwise the keyword is the title)
+  4. the duplicate title/URL check lives in daily_generate and duplicates.py
+HTML cleaning uses nh3 (already used by the blogs app) instead of bleach: same
+effect, strips any tag that is not allowed.
 """
 import html as htmllib
 import re
@@ -13,6 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 import nh3
 
 from .keywords import BANNED          # one shared list of India-specific terms
+from django.conf import settings
+
 from .llm import chat as _chat, chat_json
 
 FENCE = re.compile(r"^```[a-zA-Z]*\s*|\s*```$")
@@ -23,278 +26,271 @@ def chat(prompt, **kw):
     return FENCE.sub("", _chat(prompt, **kw).strip())
 
 
-# ---------------------------------------------------------------- length
-TARGET_WORDS = 1500
-MIN_WORDS = 1400
-MAX_WORDS = 1650
-INTRO_WORDS = 150
-CONCLUSION_WORDS = 130
-FAQ_ANSWER_WORDS = 55
+ALLOWED = {"h2", "h3", "p", "ul", "ol", "li", "strong", "em", "a", "table",
+           "thead", "tbody", "tr", "th", "td", "blockquote"}
 
-# ---------------------------------------------------------------- pricing
-# Figures that count as pricing in the article body.
-PRICE = re.compile(
-    r"""
-      \b(?:aed|dhs?|dirhams?|usd|us\$)\s?\d                  # AED 1.2m, Dhs 900
-    | \d[\d,.]*\s?(?:k|m|mn|million|billion|bn)?\s?
-        (?:aed|dhs?|dirhams?)\b                               # 1.2 million AED
-    | [$€£₹]\s?\d                                             # $500,000
-    | \bper\s+(?:sq\.?\s?(?:ft|m)|square\s+(?:foot|feet|met(?:re|er)s?))\b
-    | \d+(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:[a-z-]+\s+){0,2}?
-        (?:yields?|roi|returns?|appreciation|price|discount|commission|fees?)
-    | \b(?:yields?|roi|returns?|appreciation|discount|commission|fees?|down\s?payment)
-        \b[^.<]{0,25}?\d+(?:\.\d+)?\s?(?:%|per\s?cent)
-    """,
-    re.I | re.X)
+RULES = ("Output clean HTML only (p, ul, li, strong, h3, table allowed). "
+         "No <h1>, no markdown, no keyword stuffing. Do not invent statistics, "
+         "dates or quotes. "
+         "Tone: professional, authoritative and clear, like an industry expert "
+         "advising clients. Use well-structured paragraphs, concrete examples and "
+         "actionable guidance. No slang, no hype, no exclamation marks, no filler. "
+         "Audience: readers in the UAE. Match them to the topic (business owners "
+         "and managers for software topics; buyers, renters and investors for "
+         "property topics). Do not add a real estate angle to other topics. "
+         "NO PRICING: never state prices, costs, fees, rents, salaries, budgets, "
+         "price ranges or any money amounts (no AED, dirhams, $ or other currency "
+         "figures). Discuss value, factors and quality instead of numbers. "
+         "Never mention India, Indian cities or states, rupees, "
+         "lakhs/crores, GST or Indian regulations. If you are unsure of a UAE "
+         "rule or figure, describe it in general terms instead of guessing.")
 
-# Words that make a heading, FAQ or topic *about* pricing.
-PRICE_TOPIC = re.compile(
-    r"\b(?:prices?|pricing|priced|costs?|costing|cheap(?:est)?|expensive|"
-    r"budget|how\s+much|aed|dirhams?|price\s+per|per\s+sq)\b", re.I)
+# SPACESMITH additions 1 and 2 (facts the model got wrong in testing)
+SPACESMITH_RULES = (
+    " NO INVENTED NAMES: never name a specific project, tower, building or "
+    "launch (no 'Top 5 projects' lists); name only established communities such "
+    "as Dubai Marina, Palm Jumeirah, Downtown Dubai, Business Bay, Dubai Hills "
+    "Estate, Dubai Creek Harbour, Emaar Beachfront, Dubai Harbour, JBR. "
+    "DUBAI FACTS: Downtown Dubai is built around Burj Lake, the Dubai Fountain "
+    "and Burj Park, next to Business Bay, and is NOT on Dubai Creek; Dubai Creek "
+    "Harbour is a separate community; Business Bay lies on the Dubai Water "
+    "Canal; Dubai Marina, JBR, Palm Jumeirah, Dubai Harbour and Bluewaters are "
+    "on the coast. Main communities are freehold for foreign buyers. "
+    "Always write 'Arabian Gulf', never 'Persian Gulf'. Mention the Dubai Water "
+    "Canal only for Business Bay or Downtown Dubai, and green building ratings "
+    "(Dubai's system is Al Sa'fat) only when the topic is about sustainability. "
+    "NEVER INVENT ORGANISATIONS: no residents' associations, clubs, councils, "
+    "programmes or events unless they are well known and real. ""NO SPECIFIC FACILITY NAMES OR NUMBERS: do not name individual schools, "
+    "hospitals, clinics, metro stations, roads or buildings, and do not give "
+    "sizes, areas, counts or distances (hectares, golf holes, minutes), unless "
+    "you are certain they are correct; otherwise describe them in general terms "
+    "(for example 'several international schools nearby'). Never contradict "
+    "yourself. "
+    "Never claim a community has schools, "
+    "hospitals, metro stations or views unless certain, and never give floor "
+    "numbers or compass directions for views. "
+    "BUYING PROCESS (describe it only in a section about buying): ready/resale: "
+    "agree terms, sign the MOU (RERA Form F) and pay the security deposit, the "
+    "developer issues a No Objection Certificate, the transfer is completed at a "
+    "DLD Trustee office and the DLD issues the new title deed. Off-plan: reserve "
+    "the unit, sign the Sale and Purchase Agreement with the developer, the sale "
+    "is registered in Oqood, payments go into the escrow account, and the title "
+    "deed is issued after handover. A tenancy contract and Ejari are only for "
+    "renting, never for buying.")
 
-
-# ---------------------------------------------------------------- rules
-MARKET = ("Target market: UAE only (Dubai, Abu Dhabi, Sharjah and the other "
-          "emirates). Publisher: Spacesmith Real Estate, a Dubai property "
-          "advisory for buyers, tenants and investors.")
-
-RULES = (
-    "Output clean HTML only (p, ul, ol, li, strong, em, h3, table, blockquote "
-    "allowed). No <h1>, no markdown, no keyword stuffing, no inline styles. "
-    "Practical, human, advisory tone with concrete examples. "
-    "Audience: property buyers, tenants and investors in the UAE. "
-    "Use UAE laws, authorities and processes where relevant (DLD, RERA, "
-    "Ejari, title deeds, Oqood, escrow, Golden Visa) and UAE locations. "
-    "STRICT NO-PRICING RULE: never write any price, rent, sale value, price "
-    "per square foot, service charge amount, fee amount, commission amount, "
-    "rental yield percentage, ROI percentage or any AED/USD figure. Do not "
-    "write price ranges either. If money matters to the point, say it in "
-    "words only (for example 'service charges vary by building, so ask for "
-    "the latest statement') and suggest checking current figures with a "
-    "Spacesmith advisor. "
-    "Do not invent statistics, dates, quotes, project names or launch details. "
-    "If you are unsure of a UAE rule, describe it in general terms instead of "
-    "guessing. Never mention India, Indian cities or states, rupees, "
-    "lakhs/crores, GST or Indian regulations.")
-
-ALLOWED_TAGS = {"h2", "h3", "p", "ul", "ol", "li", "strong", "em", "a", "table",
-                "thead", "tbody", "tr", "th", "td", "blockquote", "br"}
+MARKET = "Target market: UAE only (Dubai, Abu Dhabi, Sharjah, etc.). No pricing."
 
 TRIES = 3
+MIN_WORDS = 1000                       # hard minimum for the whole article
+TARGET_WORDS = 1500                    # aim a bit higher, LLMs undershoot
+
+# money amounts the article must not contain ("AED 5,000", "50k dirhams", "$200")
+PRICING = re.compile(
+    r"\b(?:AED|Dhs?|USD)\s?\d[\d,.]*\s?[kKmM]?\b"
+    r"|\b\d[\d,.]*\s?[kKmM]?\s?(?:AED|dirhams?|Dhs?)\b"
+    r"|\$\s?\d", re.I)
 
 
-def sanitize(html):
-    return nh3.clean(html, tags=ALLOWED_TAGS, attributes={"a": {"href"}},
-                     strip_comments=True).strip()
-
-
-def count_words(html):
-    text = htmllib.unescape(re.sub(r"<[^>]+>", " ", html))
-    return len(re.findall(r"[\w'’-]+", text))
-
-
-def find_pricing(text):
-    m = PRICE.search(text)
-    return m.group(0).strip() if m else None
-
-
-def _problems(text):
-    """Reasons a draft must be rewritten, as an instruction for the LLM."""
-    out = []
-    m = BANNED.search(text)
-    if m:
-        out.append(f"It referred to a market outside the UAE ('{m.group(0)}'). "
-                   "Write about UAE buyers, places and laws only.")
-    p = find_pricing(text)
-    if p:
-        out.append(f"It contained a pricing figure ('{p}'). Remove EVERY price, "
-                   "AED/USD amount, price per sq ft, rent, fee amount and yield or "
-                   "ROI percentage; describe money matters in words only.")
-    return out
+def _words(html):
+    return len(re.sub(r"<[^>]+>", " ", html).split())
 
 
 def _check(text, where):
     m = BANNED.search(text)
     if m:
         raise ValueError(f"India-specific content in {where}: '{m.group(0)}'")
-    p = find_pricing(text)
-    if p:
-        raise ValueError(f"Pricing in {where}: '{p}'")
+
+
+# ---------------------------------------------------------------- helpers used
+# by the admin and the command (not part of the company prompt)
+_HYPHENS = str.maketrans({"\u2010": "-", "\u2011": "-", "\u00ad": ""})
+
+
+def count_words(html):
+    return _words(html)
+
+
+def find_pricing(text):
+    m = PRICING.search(text or "")
+    return m.group(0).strip() if m else None
+
+
+def parse_supporting(text):
+    """'kw1, kw2; kw3' -> ['kw1', 'kw2', 'kw3'] (order kept, no repeats)."""
+    out = []
+    for k in re.split(r"[,;\n]", text or ""):
+        k = re.sub(r"\s+", " ", k).strip()
+        if k and k.lower() not in [x.lower() for x in out]:
+            out.append(k)
+    return out
+
+
+def _norm(text):
+    t = htmllib.unescape(re.sub(r"<[^>]+>", " ", text or "")).translate(_HYPHENS)
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def contains(text, phrase):
+    return bool(_norm(phrase)) and _norm(phrase) in _norm(text)
+
+
+def _cap(text):
+    return text[:1].upper() + text[1:] if text else text
 
 
 # ---------------------------------------------------------------- plan
-def check_topic(topic):
-    """Raise if a topic title can't be written under the house rules."""
-    m = BANNED.search(topic)
-    if m:
-        raise ValueError(f"India-specific topic ('{m.group(0)}'). Edit it in Topics.")
-    m = PRICE_TOPIC.search(topic) or PRICE.search(topic)
-    if m:
-        raise ValueError(f"Pricing topic ('{m.group(0)}'). Blog automation does not "
-                         "write about prices: reword the topic or delete it.")
-
-
-def _plan_once(topic, data, avoid_titles):
-    avoid = ""
-    if avoid_titles:
-        avoid = ("These titles are already used on the site; the new title must be "
-                 f"clearly different from all of them: {avoid_titles}\n")
+def _plan_once(topic, data):
     p = chat_json(f"""
-Topic: {topic}
+Main keyword: {topic}
 {MARKET}
 Google autocomplete suggestions, most to least popular: {data['candidates']}
 Google Trends top related queries: {data['trends_top']}
 Google Trends rising queries: {data['trends_rising']}
-{avoid}
-Pick the keywords people most likely search. Prefer higher-ranked suggestions,
-rising queries and clear intent. If the lists are empty, choose sensible
-keywords for the topic yourself.
-No pricing angle anywhere: no headings or FAQs about prices, costs, rents,
-fees, yields, ROI or budgets, and no AED/USD figures.
+
+Plan a professional, in-depth blog article (at least {MIN_WORDS} words) built
+around the main keyword "{topic}". The main keyword is fixed: use it exactly as
+written as the primary_keyword, and include it naturally in the title, the
+meta_title, the meta_description and at least two of the H2 headings.
+Choose secondary keywords from the suggestions and queries above that people most
+likely search (prefer higher-ranked suggestions, rising queries and clear intent).
+If the lists are empty, choose closely related keywords yourself.
+Do NOT plan any section, heading or FAQ about prices, costs, fees or budgets.
 Return JSON with exactly these keys:
-{{"title": "SEO title under 60 chars",
-  "meta_title": "max 60 chars",
-  "meta_description": "max 155 chars, includes the primary keyword",
-  "subtitle": "one sentence under 180 chars shown under the title",
-  "primary_keyword": "...",
-  "secondary_keywords": ["5-8 items"],
+{{"title": "professional SEO title under 60 chars containing the main keyword",
+  "meta_title": "max 60 chars, contains the main keyword",
+  "meta_description": "max 155 chars, includes the main keyword",
+  "primary_keyword": "{topic}",
+  "secondary_keywords": ["5-8 related keywords"],
   "intent": "informational or commercial",
-  "outline": ["exactly 7 H2 headings in order, without Introduction/Conclusion/FAQ"],
-  "faqs": ["5 questions people ask about this topic"]}}
+  "outline": ["6-8 H2 headings in a logical order, without Introduction/Conclusion/FAQ"],
+  "faqs": ["4 questions people ask about this topic, none about price or cost"]}}
 """)
     # the model sometimes drops a key; fall back instead of failing the topic
     p["title"] = str(p.get("title") or topic).strip()
-    p["primary_keyword"] = str(p.get("primary_keyword") or topic).strip()
-    p["subtitle"] = str(p.get("subtitle") or "").strip()[:200]
+    p["primary_keyword"] = topic.strip()        # the topic IS the main keyword
     p["outline"] = [str(h) for h in (p.get("outline") or [])][:8]
     p["secondary_keywords"] = [str(k) for k in (p.get("secondary_keywords") or [])][:8]
-    p["faqs"] = [str(q) for q in (p.get("faqs") or [])][:5]
-    p["meta_title"] = str(p.get("meta_title") or p["title"])[:70]
-    p["meta_description"] = str(p.get("meta_description") or "")[:160]
+    p["faqs"] = [str(q) for q in (p.get("faqs") or [])][:4]
+    p["meta_title"] = str(p.get("meta_title") or p["title"])[:68]
+    p["meta_description"] = str(p.get("meta_description") or "")[:168]
+    if not p["outline"]:
+        raise ValueError("LLM returned no outline")
 
-    # drop any heading / FAQ / keyword that is about pricing
-    p["outline"] = [h for h in p["outline"] if not PRICE_TOPIC.search(h)]
-    p["faqs"] = [q for q in p["faqs"] if not PRICE_TOPIC.search(q)]
-    p["secondary_keywords"] = [k for k in p["secondary_keywords"]
-                               if not PRICE_TOPIC.search(k)]
-    if len(p["outline"]) < 5:
-        raise ValueError("LLM returned too few usable headings")
+    # SPACESMITH addition 3: the title must contain the exact main keyword
+    if not contains(p["title"], topic):
+        p["title"] = _cap(topic.strip())
     return p
 
 
-def _plan_fields(p):
+def _all_fields(p):
     return "\n".join([p["title"], p["meta_title"], p["meta_description"],
-                      p["subtitle"], p["primary_keyword"], *p["secondary_keywords"],
+                      p["primary_keyword"], *p["secondary_keywords"],
                       *p["outline"], *p["faqs"]])
 
 
-def plan(topic, data, avoid_titles=()):
-    check_topic(topic)
-    last = None
+def plan(topic, data):
+    _check(topic, "the topic title (edit it in Topics)")
     for _ in range(TRIES):
-        try:
-            p = _plan_once(topic, data, list(avoid_titles))
-        except ValueError as e:
-            last = e
-            continue
-        if not _problems(_plan_fields(p)):
+        p = _plan_once(topic, data)
+        if not BANNED.search(_all_fields(p)):
             return p
-        last = ValueError("plan kept including India-specific or pricing content")
-    raise last
+    _check(_all_fields(p), "the article plan")
 
 
 # ---------------------------------------------------------------- write
-def _section_words(p):
-    n = max(len(p["outline"]), 1)
-    rest = (TARGET_WORDS - INTRO_WORDS - CONCLUSION_WORDS
-            - len(p["faqs"]) * (FAQ_ANSWER_WORDS + 10))
-    return max(120, rest // n)
-
-
-def _part(base, headings, per_h2, intro=False, ending=None):
+def _part(base, headings, section_words, min_words, intro=False, ending=None):
     """One LLM call that writes several consecutive sections of the article."""
     steps = []
     if intro:
-        steps.append(f"A {INTRO_WORDS}-word introduction (2 <p> paragraphs, no "
-                     "heading) that uses the primary keyword in its first sentence.")
+        steps.append("A 150-word introduction (2-3 <p> paragraphs, no heading) that "
+                     "uses the primary keyword in its first sentence and states "
+                     "what the reader will learn.")
+    if not ending:                      # SPACESMITH: no summary in the first half
+        steps.append("Do NOT write any conclusion, summary or 'In conclusion' "
+                     "paragraph in this part; the article continues after it.")
     for h in headings:
-        steps.append(f"<h2>{h}</h2> followed by about {per_h2} words (paragraphs, "
-                     "and a list or <h3> sub-points where useful).")
+        steps.append(f"<h2>{h}</h2> followed by at least {section_words} words: "
+                     "several <p> paragraphs, plus a <ul> list or <h3> subheadings "
+                     "where they help.")
     if ending:
         steps += ending
     numbered = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
-    target = sum(int(n) for n in re.findall(r"(\d+)[- ]word", numbered)) \
-        + per_h2 * len(headings)
-    prompt = (base + "Write ONLY these parts of the article, in this order, "
-                     "using each <h2> heading exactly as given:\n" + numbered +
-              f"\nThis part should total roughly {target} words. Do not stop early.")
-    text = ""
+    prompt = (base + f"Write ONLY these parts of the article, in this order, "
+                     f"using each <h2> heading exactly as given. This part must be "
+                     f"at least {min_words} words in total:\n" + numbered)
+    best = None
     for _ in range(TRIES):
-        text = chat(prompt, max_tokens=2600)
-        issues = _problems(text)
-        if not issues:
-            return text
-        prompt += "\nYour last draft broke the rules. " + " ".join(issues)
+        # SPACESMITH: the article is written by the big model only; the small
+        # model invents facts. If its daily limit is used up, the topic waits.
+        text = chat(prompt, max_tokens=3500, model=settings.GROQ_WRITER_MODEL,
+                    fallback=False)
+        n = _words(text)
+        bad_market, bad_price = BANNED.search(text), PRICING.search(text)
+        if not bad_market and not bad_price:
+            if n >= min_words:
+                return text
+            if best is None or n > _words(best):
+                best = text
+            prompt += (f"\nYour last draft was only {n} words. Write at least "
+                       f"{min_words} words, with more depth and examples per section.")
+        if bad_market:
+            prompt += ("\nYour last draft referred to a market outside the UAE. "
+                       "Write about UAE readers, places and laws only.")
+        if bad_price:
+            prompt += ("\nYour last draft contained a price or money amount "
+                       f"('{bad_price.group(0)}'). Remove all pricing and costs.")
+    if best is not None:
+        return best                     # clean but short; write() checks the total
     _check(text, "the article body")
-    return text
-
-
-def _fit_length(html, p):
-    """Bring the article into MIN_WORDS..MAX_WORDS with a full rewrite if needed."""
-    for _ in range(TRIES):
-        n = count_words(html)
-        if MIN_WORDS <= n <= MAX_WORDS:
-            return html
-        if n < MIN_WORDS:
-            how = (f"It has {n} words: EXPAND it to about {TARGET_WORDS} words by "
-                   "adding practical detail, examples and steps to the existing "
-                   "sections (not filler, not new pricing).")
-        else:
-            how = (f"It has {n} words: SHORTEN it to about {TARGET_WORDS} words, "
-                   "cutting repetition first.")
-        candidate = sanitize(chat(
-            f"{RULES}\nPrimary keyword: {p['primary_keyword']}\n"
-            f"Rewrite the following HTML article. {how} Keep every <h2> and <h3> "
-            "heading, the order of sections and the FAQ section. "
-            f"Return HTML only.\n\n{html}",
-            max_tokens=3400))
-        if not _problems(candidate) and count_words(candidate) > 300:
-            html = candidate
-    n = count_words(html)
-    # close enough is fine; far off means something went wrong
-    if not (MIN_WORDS - 150 <= n <= MAX_WORDS + 200):
-        raise ValueError(f"Article length {n} words is too far from {TARGET_WORDS}.")
-    return html
+    raise ValueError(f"Pricing in the article body: '{bad_price.group(0)}'")
 
 
 def write(topic, p):
     kws = ", ".join(p["secondary_keywords"])
-    base = (f'Article title: {p["title"]}\nPrimary keyword: {p["primary_keyword"]}\n'
-            f'Secondary keywords: {kws}\n{MARKET}\n{RULES} You may use <h2> for the '
-            f'given headings.\n')
-    per_h2 = _section_words(p)
+    base = (f'Article title: {p["title"]}\n'
+            f'Main keyword (primary): {p["primary_keyword"]}\n'
+            f'Secondary keywords: {kws}\n{RULES}{SPACESMITH_RULES} '
+            f'Use the main keyword naturally (about once every 150-200 words) and '
+            f'work the secondary keywords in where they fit. '
+            f'You may use <h2> for the given headings.\n')
+
+    # size each section so the whole article clears TARGET_WORDS
+    intro_w, concl_w, faq_w = 150, 150, 60
+    fixed = intro_w + concl_w + faq_w * len(p["faqs"])
+    section_w = max(250, -(-(TARGET_WORDS - fixed) // len(p["outline"])))
 
     half = (len(p["outline"]) + 1) // 2
-    faq_steps = "".join(f" <h3>{q}</h3> with a {FAQ_ANSWER_WORDS}-word <p> answer;"
+    first_h, second_h = p["outline"][:half], p["outline"][half:]
+    faq_steps = "".join(f' <h3>{q}</h3> with a {faq_w}-word <p> answer;'
                         for q in p["faqs"])
-    ending = [f"<h2>Conclusion</h2> followed by a {CONCLUSION_WORDS}-word conclusion "
-              "that mentions the primary keyword once and invites readers to speak "
-              "to a Spacesmith advisor for current figures."]
+    ending = [f"<h2>Conclusion</h2> followed by a {concl_w}-word professional "
+              "conclusion that mentions the main keyword once and ends with a "
+              "clear next step for the reader."]
     if p["faqs"]:
         ending.append("<h2>Frequently Asked Questions</h2> then, for each question:"
                       + faq_steps)
 
-    # two independent halves, written at the same time (Groq limits are per minute,
-    # so two ~2.5k-token calls fit together; llm.chat waits out any 429)
+    # per-part minimums add up to at least MIN_WORDS
+    min1 = int(0.9 * (intro_w + section_w * len(first_h)))
+    min2 = max(int(0.9 * (section_w * len(second_h) + concl_w
+                          + faq_w * len(p["faqs"]))), MIN_WORDS - min1)
+
+    # two independent halves, written at the same time (Groq limits are per minute;
+    # llm.chat waits out any 429)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        first = pool.submit(_part, base, p["outline"][:half], per_h2, intro=True)
-        second = pool.submit(_part, base, p["outline"][half:], per_h2, ending=ending)
+        first = pool.submit(_part, base, first_h, section_w, min1, intro=True)
+        second = pool.submit(_part, base, second_h, section_w, min2, ending=ending)
         parts = [first.result(), second.result()]
 
-    html = sanitize("\n".join(parts))
-    html = _fit_length(html, p)
+    html = nh3.clean("\n".join(parts).translate(_HYPHENS), tags=ALLOWED,
+                     attributes={"a": {"href"}})
     _check(html, "the article body")          # final safety net
-    _check(_plan_fields(p), "the title, meta or keywords")
-    meta = {"meta_title": p["meta_title"], "meta_description": p["meta_description"],
-            "subtitle": p["subtitle"]}
+    _check(_all_fields(p), "the title, meta or keywords")
+    m = PRICING.search(html)
+    if m:
+        raise ValueError(f"Pricing in the article body: '{m.group(0)}'")
+    n = _words(html)
+    if n < MIN_WORDS:
+        raise ValueError(f"Article is only {n} words (minimum {MIN_WORDS})")
+    meta = {"meta_title": p["meta_title"], "meta_description": p["meta_description"]}
     return html, meta

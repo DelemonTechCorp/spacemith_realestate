@@ -56,10 +56,13 @@ def sync_to_blog(gb):
     post.title = gb.title[:200]
     post.content = gb.content
     post.meta_title = (gb.meta_title or gb.title)[:70]
-    post.meta_description = (gb.meta_description or "")[:160]
+    # BlogPost.meta_description must allow 320 characters (see README)
+    limit = BlogPost._meta.get_field("meta_description").max_length or 320
+    post.meta_description = (gb.meta_description or "")[:limit]
     keywords = [gb.primary_keyword, *gb.secondary_keywords]
     post.meta_keywords = ", ".join(k for k in keywords if k)[:200]
     post.subtitle = gb.subtitle[:200]
+    post.excerpt = (gb.excerpt or "")[:500]
     if gb.image:
         post.featured_image = gb.image.name
 

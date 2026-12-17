@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from blog_automation.models import TopicBatch, Topic, GeneratedBlog
-from blog_automation.services import duplicates, keywords, writer
+from blog_automation.services import duplicates, keywords, llm, writer
 from blog_automation.services.slots import (LOG_DIR, LOG_FILE, local, next_free_slot,
                                             run_lock, tomorrow_9am, used_in_slot)
 
@@ -122,39 +122,57 @@ class Command(BaseCommand):
 
     def generate(self, topic, slot):
         self.stdout.write(f"Generating: {topic.title}")
+        llm.reset_usage()
         try:
-            data = keywords.research(topic.title)
-            plan = writer.plan(topic.title, data)
+            main = topic.title.strip()
+            google = keywords.research(main)
+            # keywords marketing typed after "|" are offered to the planner first,
+            # as the most important suggestions (the company prompt picks from them)
+            given = writer.parse_supporting(topic.supporting_keywords)
+            if given:
+                google["candidates"] = given + [c for c in google.get("candidates", [])
+                                                if c not in given]
 
-            # The AI may reword the title into one that already exists:
-            # fall back to the topic title, which passed the duplicate check.
-            keys = duplicates.existing_keys()
-            if duplicates.find(plan["title"], keys):
-                self.stdout.write(f"  AI title '{plan['title']}' already exists; "
-                                  f"using the topic title instead.")
-                plan["title"] = topic.title
-            if duplicates.find(plan["title"], keys):
+            plan = writer.plan(main, google)
+
+            # duplicate rule: the AI title must not exist already; fall back to
+            # the main keyword itself, and skip if that exists too
+            if duplicates.find(plan["title"]):
+                plan["title"] = writer._cap(main)
+            if duplicates.find(plan["title"]):
                 topic.status = Topic.Status.SKIPPED
                 topic.error = "Duplicate: a blog with this title/slug was created meanwhile."
                 topic.save()
                 self.stdout.write(self.style.WARNING("  skipped (duplicate)"))
                 return
 
-            html, meta = writer.write(topic.title, plan)
+            html, meta = writer.write(main, plan)
             words = writer.count_words(html)
+            research_text = "\n".join([
+                "Google autocomplete suggestions: "
+                + (", ".join(google.get("candidates", [])) or "-"),
+                "Google Trends top queries: "
+                + (", ".join(google.get("trends_top", [])) or "-"),
+                "Google Trends rising queries: "
+                + (", ".join(google.get("trends_rising", [])) or "-"),
+                "",
+                "Secondary keywords chosen: " + ", ".join(plan["secondary_keywords"]),
+                "Search intent: " + str(plan.get("intent", "")),
+            ])
 
             gb = GeneratedBlog.objects.create(
                 topic=topic,
                 title=plan["title"][:200],
                 slug=duplicates.key(plan["title"])[:200],
-                subtitle=meta["subtitle"][:200],
                 content=html,
                 word_count=words,
                 meta_title=meta["meta_title"],
                 meta_description=meta["meta_description"],
-                primary_keyword=plan["primary_keyword"][:120],
+                primary_keyword=main[:120],
                 secondary_keywords=plan["secondary_keywords"],
-                keyword_data=data,
+                keyword_data={"google": google, "intent": plan.get("intent"),
+                              "groq_usage": dict(llm.USAGE)},
+                research=research_text,
                 planned_publish_at=slot,
                 status=GeneratedBlog.STATUS_DRAFT,
             )
@@ -163,6 +181,18 @@ class Command(BaseCommand):
             topic.error = ""
             topic.save()
             self.stdout.write(self.style.SUCCESS(f"  done -> draft #{gb.pk} ({words} words)"))
+            by_model = ", ".join(f"{m.split('/')[-1]} {t:,}"
+                                 for m, t in llm.USAGE["by_model"].items())
+            self.stdout.write(f"  Groq usage: {llm.USAGE['tokens']:,} tokens in "
+                              f"{llm.USAGE['calls']} calls ({by_model or '-'})")
+        except llm.DailyLimitReached as e:
+            # not the topic's fault: put it back in the queue for the next run
+            topic.status = "pending"
+            topic.planned_publish_at = None
+            topic.error = f"Waiting: {e}"[:1000]
+            topic.save()
+            self.stdout.write(self.style.WARNING(
+                f"  postponed: {e} It stays pending and is written on the next run."))
         except Exception as e:
             topic.status = "failed"
             topic.error = str(e)[:1000]

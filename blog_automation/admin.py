@@ -8,13 +8,14 @@ from django.contrib import admin, messages
 from django.shortcuts import redirect
 from django.urls import path, reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
 from .models import TopicBatch, Topic, GeneratedBlog
 from .services import duplicates
 from .services.publisher import sync_to_blog
 from .services.slots import is_running, local, log_tail, next_free_slot
-from .services.writer import count_words, find_pricing
+from .services.writer import count_words, find_pricing, parse_supporting
 
 
 # ---------- Topic batches and topics ----------
@@ -22,8 +23,12 @@ from .services.writer import count_words, find_pricing
 class BatchForm(forms.ModelForm):
     bulk_topics = forms.CharField(
         widget=forms.Textarea(attrs={"rows": 15}), required=False,
-        help_text="One topic per line. Paste the whole month here. Topics whose "
-                  "title already exists as a blog, or already is a topic, are left out.")
+        help_text="One blog per line: the main keyword, e.g. "
+                  "<code>Living in Dubai Marina</code>. Optionally add | and preferred "
+                  "related keywords, e.g. <code>Living in Dubai Marina | Dubai Marina "
+                  "apartments, Dubai Marina Walk</code>; the AI picks the secondary "
+                  "keywords, giving these priority. Main keywords that already exist "
+                  "as a blog or a topic are left out.")
 
     class Meta:
         model = TopicBatch
@@ -33,7 +38,7 @@ class BatchForm(forms.ModelForm):
 class TopicInline(admin.TabularInline):
     model = Topic
     extra = 0
-    fields = ("title", "status", "planned_publish_at", "error")
+    fields = ("title", "supporting_keywords", "status", "planned_publish_at", "error")
     readonly_fields = ("status", "planned_publish_at", "error")
 
 
@@ -52,8 +57,11 @@ class TopicBatchAdmin(admin.ModelAdmin):
         topic_keys = {duplicates.key(t) for t in Topic.objects
                       .exclude(status__in=["failed", "skipped"])
                       .values_list("title", flat=True)}
-        new, dup_blog, dup_topic = [], [], []
-        for title in lines:
+        new, dup_blog, dup_topic, short = [], [], [], []
+        for line in lines:
+            title, _, rest = line.partition("|")
+            title = " ".join(title.split())
+            supporting = parse_supporting(rest)
             k = duplicates.key(title)
             if not k:
                 continue
@@ -63,9 +71,11 @@ class TopicBatchAdmin(admin.ModelAdmin):
                 dup_topic.append(title)
             else:
                 topic_keys.add(k)
-                new.append(Topic(batch=obj, title=title[:255]))
+                new.append(Topic(batch=obj, title=title[:255],
+                                 supporting_keywords=", ".join(supporting)))
         Topic.objects.bulk_create(new)
         messages.success(request, f"{len(new)} topic(s) added.")
+
         if dup_blog:
             messages.warning(request, f"{len(dup_blog)} left out, a blog with that "
                              "title already exists: " + "; ".join(dup_blog[:10]))
@@ -76,19 +86,26 @@ class TopicBatchAdmin(admin.ModelAdmin):
 
 @admin.action(description="Reset selected topics to pending (regenerate)")
 def reset_topics(modeladmin, request, qs):
-    # topics that already have a review item are left alone to avoid duplicates;
-    # a reset 'skipped' topic is checked for duplicates again on the next run
+    # a topic whose draft was REJECTED can be generated again: the rejected
+    # draft is kept for reference but unlinked from the topic. Topics with a
+    # draft that is not rejected are left alone to avoid duplicates.
+    GeneratedBlog.objects.filter(topic__in=qs,
+                                 status=GeneratedBlog.STATUS_REJECTED).update(topic=None)
     n = qs.filter(generated__isnull=True).update(
         status="pending", error="", planned_publish_at=None)
+    kept = qs.count() - n
+    if kept:
+        messages.warning(request, f"{kept} topic(s) not reset: they have a draft "
+                         "that is not rejected. Reject the draft first.")
     messages.success(request, f"{n} topic(s) reset.")
 
 
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
-    list_display = ("title", "batch", "status", "planned_publish_at", "has_review_item",
-                    "error_short")
+    list_display = ("title", "supporting_keywords", "batch", "status",
+                    "planned_publish_at", "has_review_item", "error_short")
     list_filter = ("status", "batch")
-    search_fields = ("title",)
+    search_fields = ("title", "supporting_keywords")
     actions = [reset_topics]
 
     @admin.display(boolean=True, description="Generated")
@@ -163,8 +180,31 @@ class GeneratedBlogAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("title", "primary_keyword", "content")
     readonly_fields = ("topic", "published_blog", "word_count", "created_at",
-                       "keyword_data")
+                       "keyword_data", "research_report")
     actions = [publish_now, schedule_selected, reject]
+    # research first (marketing: present the research before the blog)
+    fieldsets = (
+        ("SEO research (done before writing)", {
+            "fields": ("research_report",)}),
+        ("Publishing", {
+            "fields": ("status", "planned_publish_at", "published_blog")}),
+        ("SEO", {
+            "fields": ("title", "slug", "meta_title", "meta_description", "excerpt",
+                       "subtitle", "primary_keyword", "secondary_keywords")}),
+        ("Article", {
+            "fields": ("image", "content", "word_count")}),
+        ("Technical", {
+            "classes": ("collapse",),
+            "fields": ("topic", "created_at", "keyword_data")}),
+    )
+
+    @admin.display(description="Research and keyword checks")
+    def research_report(self, obj):
+        if not obj.research:
+            return "-"
+        return format_html('<pre style="white-space:pre-wrap;max-height:28rem;'
+                           'overflow:auto;font-size:12px;margin:0">{}</pre>',
+                           obj.research)
 
     def get_urls(self):
         return [

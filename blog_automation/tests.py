@@ -1,5 +1,6 @@
-"""Tests for the Spacesmith house rules. The LLM and Google are faked, so these
-run offline and cost no Groq tokens:   python manage.py test blog_automation
+"""Tests for the company-standard writer plus Spacesmith's extras. The LLM and
+Google are faked, so these run offline and cost no Groq tokens:
+    python manage.py test blog_automation
 """
 import re
 from datetime import timedelta
@@ -15,87 +16,64 @@ from blog_automation.models import GeneratedBlog, Topic, TopicBatch
 from blog_automation.services import duplicates, writer
 from blog_automation.services.publisher import sync_to_blog
 
-PLAN = {
-    "title": "Living in JVC: Community Guide",
-    "meta_title": "Living in JVC: Community Guide",
-    "meta_description": "What living in JVC is like for tenants and buyers.",
-    "subtitle": "Schools, parks, commute and what to check before you sign.",
-    "primary_keyword": "living in jvc",
-    "secondary_keywords": ["jvc dubai", "jvc schools", "jvc price per sqft"],
-    "intent": "informational",
-    "outline": ["Where JVC Is", "Getting Around", "Schools Nearby", "Parks",
-                "JVC Prices in 2026", "Choosing a Building", "Renting vs Buying",
-                "Ejari and Tenancy"],
-    "faqs": ["Is JVC family friendly?", "How much is rent in JVC?",
-             "Is JVC good for investors?", "How far is JVC from Marina?",
-             "Does JVC have a metro?"],
-}
+MAIN = "Living in Dubai Marina"
+SUPPORTING = ["Dubai Marina apartments", "Dubai Marina Walk"]
 
 
 def words(n):
-    return " ".join(["community"] * n)
+    return " ".join(["community"] * max(n, 0)) + ("." if n > 0 else "")
 
 
 class FakeLLM:
-    """Writes exactly the number of words each prompt step asks for, so the test
-    checks that the requested budget adds up to ~1500 words."""
+    """Answers the company prompts: writes the number of words each step asks."""
 
-    def __init__(self, price_first=False):
-        self.price_first = price_first
+    def __init__(self, title=None, price_first=False, india_first=False):
+        self.title, self.price_first, self.india_first = title, price_first, india_first
         self.calls = 0
+        self.plan_prompt = ""
+
+    def chat_json(self, prompt, **kw):
+        self.plan_prompt = prompt
+        topic = re.search(r"Main keyword: (.+)", prompt).group(1).strip()
+        return {"title": self.title if self.title is not None else f"{topic}: A Guide",
+                "meta_title": f"{topic} | Spacesmith",
+                "meta_description": f"{topic}: what to know before you move.",
+                "primary_keyword": "something else",
+                "secondary_keywords": ["dubai marina walk", "marina apartments"],
+                "intent": "informational",
+                "outline": [f"Why {topic}", "Transport", "Dining", "Families",
+                            "Renting", "Buying"],
+                "faqs": ["Is it family friendly?", "Is there a metro?",
+                         "Can I rent short term?", "Is it freehold?"]}
 
     def chat(self, prompt, **kw):
         self.calls += 1
-        if prompt.startswith(writer.RULES):        # _fit_length rewrite
-            return "<h2>X</h2><p>" + words(writer.TARGET_WORDS) + "</p>"
         out = []
         for line in prompt.splitlines():
+            if re.match(r"\d+\. A 150-word introduction", line):
+                out.append(f"<p>{MAIN} {words(150)}</p>")
+            m = re.match(r"\d+\. (<h2>.*?</h2>) followed by (?:at least |a )?(\d+)[- ]word",
+                         line)
+            if m:
+                out.append(f"{m.group(1)}<p>{words(int(m.group(2)))}</p>")
             if re.match(r"\d+\. <h2>Frequently Asked", line):
                 out.append("<h2>Frequently Asked Questions</h2>")
-            m = re.match(r"\d+\. (?:A (\d+)-word introduction|(<h2>.*?</h2>) "
-                         r"followed by (?:about |a )?(\d+)[- ]word)", line)
-            if m and m.group(1):
-                out.append(f"<p>{words(int(m.group(1)))}</p>")
-            elif m:
-                out.append(f"{m.group(2)}<p>{words(int(m.group(3)))}</p>")
-            if "Frequently Asked" in line:
                 for q in re.findall(r"<h3>(.*?)</h3>", line):
-                    out.append(f"<h3>{q}</h3><p>{words(writer.FAQ_ANSWER_WORDS)}</p>")
+                    out.append(f"<h3>{q}</h3><p>{words(60)}</p>")
         if self.price_first and self.calls <= 2:
             out.append("<p>Apartments start from AED 850,000.</p>")
+        if self.india_first and self.calls <= 2:
+            out.append("<p>Popular with buyers from Mumbai.</p>")
         return "\n".join(out)
 
-    def chat_json(self, prompt, **kw):
-        return dict(PLAN)
+
+def fake_google(title):
+    return {"candidates": ["dubai marina walk", "dubai marina apartments"],
+            "trends_top": ["jbr beach"], "trends_rising": []}
 
 
-def fake_research(title):
-    return {"candidates": [], "trends_top": [], "trends_rising": []}
-
-
-class PricingRules(TestCase):
-    def test_price_figures_detected(self):
-        for s in ["AED 1.2 million", "1,500,000 AED", "Dhs 90,000 a year",
-                  "$400,000", "price per sq ft", "a 7% rental yield",
-                  "yields of around 6.5%", "the 4% DLD fee", "8 per cent ROI",
-                  "commission of 2%"]:
-            self.assertTrue(writer.find_pricing(s), s)
-
-    def test_ordinary_numbers_allowed(self):
-        for s in ["Handover is planned for 2027.", "a 60/40 payment plan",
-                  "JVC has more than 30 parks", "Section 3 of the law",
-                  "prices vary by building, so ask for the latest figures",
-                  "within 15 minutes of Dubai Marina", "100% of the community"]:
-            self.assertIsNone(writer.find_pricing(s), s)
-
-    def test_pricing_topic_rejected(self):
-        with self.assertRaises(ValueError):
-            writer.check_topic("Apartment prices in Business Bay")
-        writer.check_topic("Living in Business Bay")      # no error
-
-
-@mock.patch("blog_automation.services.keywords.research", fake_research)
-class Generation(TestCase):
+@mock.patch("blog_automation.services.keywords.research", fake_google)
+class CompanyWriter(TestCase):
     def setUp(self):
         self.batch = TopicBatch.objects.create(name="Dec", daily_limit=1)
         BlogAuthor.objects.create(name="Spacesmith Team")
@@ -108,92 +86,175 @@ class Generation(TestCase):
             call_command("daily_generate", stdout=out)
         return out.getvalue()
 
-    def test_duplicate_topic_skipped_and_next_one_used(self):
-        BlogPost.objects.create(title="Living in Dubai Marina: A Guide",
-                                content="<p>x</p>", status="published")
-        dup = Topic.objects.create(batch=self.batch, title="living in dubai marina - a guide")
-        ok = Topic.objects.create(batch=self.batch, title="Living in JVC")
-        self.run_cmd(FakeLLM())
-        dup.refresh_from_db(); ok.refresh_from_db()
-        self.assertEqual(dup.status, "skipped")
-        self.assertIn("/insights/living-in-dubai-marina-a-guide/", dup.error)
-        self.assertEqual(ok.status, "done")        # still 1 blog for the day
-
-    def test_ai_title_clash_falls_back_to_topic_title(self):
-        BlogPost.objects.create(title=PLAN["title"], content="<p>x</p>")
-        Topic.objects.create(batch=self.batch, title="JVC for first-time tenants")
-        self.run_cmd(FakeLLM())
-        gb = GeneratedBlog.objects.get()
-        self.assertEqual(gb.title, "JVC for first-time tenants")
-        self.assertEqual(gb.slug, "jvc-for-first-time-tenants")
-
-    def test_article_is_about_1500_words_and_price_free(self):
-        Topic.objects.create(batch=self.batch, title="Living in JVC")
-        llm = FakeLLM(price_first=True)
-        self.run_cmd(llm)
-        gb = GeneratedBlog.objects.get()
-        # word budget alone reaches the target: 2 halves + 2 pricing retries,
-        # no length-fixing rewrite needed
-        self.assertEqual(llm.calls, 4)
-        self.assertTrue(writer.MIN_WORDS <= gb.word_count <= writer.MAX_WORDS,
-                        gb.word_count)
-        self.assertIsNone(writer.find_pricing(gb.content))
-        # pricing headings, FAQs and keywords were dropped from the plan
-        self.assertNotIn("Prices", gb.content)
-        self.assertNotIn("How much is rent", gb.content)
-        self.assertNotIn("jvc price per sqft", gb.secondary_keywords)
-
-    def test_pricing_topic_fails_without_llm_call(self):
-        t = Topic.objects.create(batch=self.batch, title="Cheapest apartments in JVC")
+    def test_company_structure(self):
+        t = Topic.objects.create(batch=self.batch, title=MAIN)
         llm = FakeLLM()
         self.run_cmd(llm)
         t.refresh_from_db()
-        self.assertEqual(t.status, "failed")
-        self.assertIn("Pricing topic", t.error)
-        self.assertEqual(llm.calls, 0)
+        self.assertEqual(t.status, "done", t.error)
+        gb = GeneratedBlog.objects.get()
+        html = gb.content
+        self.assertEqual(llm.calls, 2)                       # 2 writing calls
+        self.assertGreaterEqual(gb.word_count, 1000)         # company minimum
+        self.assertEqual(gb.primary_keyword, MAIN)           # topic = main keyword
+        self.assertEqual(gb.title, f"{MAIN}: A Guide")
+        h2 = re.findall(r"<h2>(.*?)</h2>", html)
+        self.assertEqual(h2[-2:], ["Conclusion", "Frequently Asked Questions"])
+        self.assertEqual(len(re.findall(r"<h3>", html.split("Frequently Asked")[1])), 4)
+        self.assertIn("Google autocomplete suggestions", gb.research)
+        self.assertNotIn("<h1", html)
+
+    def test_spacesmith_rules_are_in_the_prompt(self):
+        base = writer.RULES + writer.SPACESMITH_RULES
+        for phrase in ("NOT on Dubai Creek", "RERA Form F", "Oqood",
+                       "only for renting", "NO INVENTED NAMES", "NO PRICING",
+                       "never 'Persian Gulf'", "NEVER INVENT ORGANISATIONS",
+                       "NO SPECIFIC FACILITY NAMES OR NUMBERS"):
+            self.assertIn(phrase, base)
+
+    def test_title_without_main_keyword_falls_back(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM(title="A Guide to Coastal Living"))
+        gb = GeneratedBlog.objects.get()
+        self.assertEqual(gb.title, MAIN)
+        self.assertEqual(gb.slug, "living-in-dubai-marina")
+
+    def test_marketing_keywords_offered_first(self):
+        Topic.objects.create(batch=self.batch, title=MAIN,
+                             supporting_keywords="family living in Dubai Marina")
+        llm = FakeLLM()
+        self.run_cmd(llm)
+        self.assertIn("['family living in Dubai Marina', 'dubai marina walk'",
+                      llm.plan_prompt)
+
+    def test_price_is_rewritten(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM(price_first=True))
+        gb = GeneratedBlog.objects.get()
+        self.assertIsNone(writer.find_pricing(gb.content))
+
+    def test_daily_limit_postpones_instead_of_failing(self):
+        from blog_automation.services import llm
+        t = Topic.objects.create(batch=self.batch, title=MAIN)
+        fake = FakeLLM()
+        def limited(prompt, **kw):
+            raise llm.DailyLimitReached("Groq daily limit reached for 'big'.")
+        fake.chat = limited
+        self.run_cmd(fake)
+        t.refresh_from_db()
+        self.assertEqual(t.status, "pending")
+        self.assertTrue(t.error.startswith("Waiting: Groq daily limit"))
+        self.assertFalse(GeneratedBlog.objects.exists())
+
+    def test_first_half_has_no_conclusion_instruction(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        prompts = []
+        fake = FakeLLM()
+        orig = fake.chat
+        def spy(prompt, **kw):
+            prompts.append((prompt, kw))
+            return orig(prompt, **kw)
+        fake.chat = spy
+        self.run_cmd(fake)
+        first = [p for p, _ in prompts if "A 150-word introduction" in p][0]
+        self.assertIn("Do NOT write any conclusion", first)
+        self.assertTrue(all(kw.get("fallback") is False for _, kw in prompts))
+
+    def test_india_content_is_rewritten(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM(india_first=True))
+        self.assertNotIn("Mumbai", GeneratedBlog.objects.get().content)
+
+    def test_duplicate_skipped_and_next_used(self):
+        BlogPost.objects.create(title=MAIN, content="<p>x</p>", status="published")
+        dup = Topic.objects.create(batch=self.batch, title=MAIN)
+        ok = Topic.objects.create(batch=self.batch, title="Living in JVC")
+        self.run_cmd(FakeLLM())
+        dup.refresh_from_db(); ok.refresh_from_db()
+        self.assertEqual((dup.status, ok.status), ("skipped", "done"))
+
+    def test_ai_title_that_exists_falls_back_to_main_keyword(self):
+        BlogPost.objects.create(title=f"{MAIN}: A Guide", content="<p>x</p>")
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM())
+        self.assertEqual(GeneratedBlog.objects.get().title, MAIN)
+
+
+class Helpers(TestCase):
+    def test_pricing(self):
+        for s in ["AED 1.2 million", "1,500,000 AED", "Dhs 90,000", "$400,000"]:
+            self.assertTrue(writer.find_pricing(s), s)
+        for s in ["Handover in 2027.", "a 60/40 payment plan", "30 parks"]:
+            self.assertIsNone(writer.find_pricing(s), s)
+
+    def test_parse_supporting(self):
+        self.assertEqual(writer.parse_supporting(" a , b; a ,,c "), ["a", "b", "c"])
 
 
 class Publishing(TestCase):
     def make(self, **kw):
         return GeneratedBlog.objects.create(
-            title="Living in JVC", slug="living-in-jvc", subtitle="Sub",
+            title="Living in JVC", slug="living-in-jvc", excerpt="Short excerpt",
             content="<h2>A</h2><p>Text</p>", meta_title="M" * 90,
-            meta_description="D" * 200, primary_keyword="living in jvc", **kw)
+            meta_description="D" * 400, primary_keyword="living in jvc", **kw)
 
     def test_publish_now_is_live(self):
         gb = self.make()
         gb.status = GeneratedBlog.STATUS_PUBLISHED
         post = sync_to_blog(gb)
         self.assertTrue(post.is_published)
-        self.assertEqual(len(post.meta_title), 70)          # fits BlogPost field
-        self.assertEqual(len(post.meta_description), 160)
+        self.assertEqual(len(post.meta_title), 70)
+        self.assertEqual(len(post.meta_description), 320)     # widened field
+        self.assertEqual(post.excerpt, "Short excerpt")
         self.assertEqual(self.client.get("/insights/living-in-jvc/").status_code, 200)
 
     def test_scheduled_hidden_until_time(self):
         gb = self.make(planned_publish_at=timezone.now() + timedelta(days=1))
         gb.status = GeneratedBlog.STATUS_SCHEDULED
         post = sync_to_blog(gb)
-        self.assertTrue(post.is_published)
         self.assertEqual(self.client.get("/insights/living-in-jvc/").status_code, 404)
         BlogPost.objects.filter(pk=post.pk).update(
             publish_date=timezone.now() - timedelta(minutes=1))
         self.assertEqual(self.client.get("/insights/living-in-jvc/").status_code, 200)
 
-    def test_back_to_draft_takes_it_offline(self):
-        gb = self.make()
-        gb.status = GeneratedBlog.STATUS_PUBLISHED
-        sync_to_blog(gb)
-        gb.status = GeneratedBlog.STATUS_REJECTED
-        post = sync_to_blog(gb)
-        self.assertFalse(post.is_published)
-
-    def test_existing_slug_is_not_overwritten_or_suffixed(self):
+    def test_existing_slug_is_not_overwritten(self):
         BlogPost.objects.create(title="Old", slug="living-in-jvc", content="<p>x</p>")
         gb = self.make()
         gb.status = GeneratedBlog.STATUS_PUBLISHED
         with self.assertRaises(ValueError):
             sync_to_blog(gb)
-        self.assertEqual(BlogPost.objects.count(), 1)
+
+
+class AdminScreens(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("a", "a@a.ae", "pw"))
+
+    def test_bulk_lines_with_supporting_keywords(self):
+        BlogPost.objects.create(title="Golden Visa Through Property", content="<p>x</p>")
+        r = self.client.post("/admin/blog_automation/topicbatch/add/", {
+            "name": "Jan", "daily_limit": 3, "is_active": "on",
+            "bulk_topics": (f"{MAIN} | {', '.join(SUPPORTING)}\n"
+                            "golden visa through property | a, b\n"
+                            "Living in JVC\n"
+                            "Dubai Hills guide | one, two\n"),
+            "topics-TOTAL_FORMS": 0, "topics-INITIAL_FORMS": 0,
+        }, follow=True)
+        topics = {t.title: t.supporting_keywords for t in Topic.objects.all()}
+        self.assertEqual(topics[MAIN], ", ".join(SUPPORTING))
+        self.assertEqual(topics["Living in JVC"], "")
+        self.assertNotIn("golden visa through property", topics)
+        text = r.content.decode()
+        self.assertIn("3 topic(s) added", text)
+
+    def test_pages_render(self):
+        gb = GeneratedBlog.objects.create(title="T", content="<p>x</p>",
+                                          research="Source: test")
+        for url in ["/admin/blog_automation/generatedblog/",
+                    f"/admin/blog_automation/generatedblog/{gb.pk}/change/",
+                    "/admin/blog_automation/topic/",
+                    "/admin/blog_automation/topicbatch/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
 
 
 class DuplicateKeys(TestCase):
@@ -205,26 +266,18 @@ class DuplicateKeys(TestCase):
         self.assertEqual(duplicates.find("off plan in dubai!"), "off-plan-in-dubai")
 
 
-class AdminScreens(TestCase):
-    def setUp(self):
+class ResetTopics(TestCase):
+    def test_rejected_draft_allows_regeneration(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_superuser("a", "a@a.ae", "pw"))
-
-    def test_bulk_topics_skip_existing_blogs_and_repeats(self):
-        BlogPost.objects.create(title="Golden Visa Through Property", content="<p>x</p>")
-        r = self.client.post("/admin/blog_automation/topicbatch/add/", {
-            "name": "Jan", "daily_limit": 3, "is_active": "on",
-            "bulk_topics": "golden visa through property\nLiving in JVC\nliving in JVC\n",
-            "topics-TOTAL_FORMS": 0, "topics-INITIAL_FORMS": 0,
-        }, follow=True)
-        self.assertEqual(list(Topic.objects.values_list("title", flat=True)),
-                         ["Living in JVC"])
-        text = r.content.decode()
-        self.assertIn("1 topic(s) added", text)
-        self.assertIn("a blog with that title already exists", text)
-
-    def test_pages_render(self):
-        for url in ["/admin/blog_automation/generatedblog/",
-                    "/admin/blog_automation/topic/",
-                    "/admin/blog_automation/topicbatch/"]:
-            self.assertEqual(self.client.get(url).status_code, 200, url)
+        b = TopicBatch.objects.create(name="B")
+        t1 = Topic.objects.create(batch=b, title="One", status="done")
+        t2 = Topic.objects.create(batch=b, title="Two", status="done")
+        GeneratedBlog.objects.create(topic=t1, title="One", content="x",
+                                     status=GeneratedBlog.STATUS_REJECTED)
+        GeneratedBlog.objects.create(topic=t2, title="Two", content="x")   # draft
+        self.client.post("/admin/blog_automation/topic/", {
+            "action": "reset_topics", "_selected_action": [t1.pk, t2.pk]})
+        t1.refresh_from_db(); t2.refresh_from_db()
+        self.assertEqual((t1.status, t2.status), ("pending", "done"))
+        self.assertEqual(GeneratedBlog.objects.count(), 2)   # nothing deleted

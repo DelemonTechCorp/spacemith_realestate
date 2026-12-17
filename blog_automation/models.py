@@ -21,7 +21,11 @@ class Topic(models.Model):
         SKIPPED = "skipped", "Skipped (duplicate)"
 
     batch = models.ForeignKey(TopicBatch, on_delete=models.CASCADE, related_name="topics")
-    title = models.CharField(max_length=255)
+    title = models.CharField("Main keyword", max_length=255)
+    supporting_keywords = models.TextField(
+        blank=True,
+        help_text="5 supporting keywords, separated by commas. Leave empty to let "
+                  "the automation choose them from Google research.")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     error = models.TextField(blank=True)
     planned_publish_at = models.DateTimeField(null=True, blank=True)
@@ -59,6 +63,11 @@ class GeneratedBlog(models.Model):
                                       "Leave empty to generate from the title.")
     subtitle = models.CharField(max_length=200, blank=True,
                                 help_text="Shown under the title on the blog page.")
+    excerpt = models.TextField(blank=True, help_text="Short SEO excerpt shown on "
+                                                     "the blog list.")
+    research = models.TextField("SEO research", blank=True,
+                                help_text="Google research and keyword checks done "
+                                          "before writing.")
     content = CKEditor5Field("Content", config_name="default")
     image = models.ImageField(upload_to="blog/posts/", blank=True, null=True)
     meta_title = models.TextField(blank=True)

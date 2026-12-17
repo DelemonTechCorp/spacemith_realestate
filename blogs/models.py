@@ -84,7 +84,7 @@ class BlogPost(models.Model):
 
     # ── SEO ───────────────────────────────────────────────────────────
     meta_title       = models.CharField(max_length=70,  blank=True, help_text="Auto-filled from title if empty")
-    meta_description = models.CharField(max_length=160, blank=True, help_text="Auto-filled from excerpt if empty")
+    meta_description = models.CharField(max_length=320, blank=True, help_text="Auto-filled from excerpt if empty")   
     meta_keywords    = models.CharField(max_length=200, blank=True, help_text="Comma-separated keywords")
 
     # ── Publishing ────────────────────────────────────────────────────
