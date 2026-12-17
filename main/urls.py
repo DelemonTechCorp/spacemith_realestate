@@ -1,9 +1,18 @@
 from django.urls import path
 from . import views
-
+from django.views.generic import RedirectView
 
 
 urlpatterns = [
+    path(
+    'off-plan/',
+    RedirectView.as_view(
+        pattern_name='properties:offplan_properties',
+        permanent=True,
+        query_string=True
+    ),
+    name='offplan_redirect'
+),
     
      # ── CORE PAGES ──────────────────────────────────────────
     path('',                views.home,           name='home'),

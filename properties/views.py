@@ -3660,38 +3660,78 @@ def seefa_by_alef(request):
     })
 
 
-# BINGHATTI
-
-
-BINGHATTI_STARFALL_PROPERTY_SLUG = ("binghatti/starfall/al-jaddaf")
+BINGHATTI_STARFALL_PROPERTY_SLUG = "binghatti/starfall/al-jaddaf"
 
 
 def binghatti_starfall(request):
     """Binghatti Starfall, Al Jaddaf — project landing page."""
+
     property_obj = (
         Property.objects
-        .filter(slug=BINGHATTI_STARFALL_PROPERTY_SLUG, is_active=True)
+        .filter(
+            slug=BINGHATTI_STARFALL_PROPERTY_SLUG,
+            is_active=True
+        )
         .first()
     )
 
-    form = PropertyEnquiryForm()
+    enquiry_form = PropertyEnquiryForm()
 
     if request.method == 'POST':
-        form, response = _handle_landing_enquiry(
+        enquiry_form, response = _handle_landing_enquiry(
             request,
             property_obj=property_obj,
             source='Binghatti Starfall Landing Page',
             page_title='Binghatti Starfall',
-            redirect_url=f"{reverse('properties:binghatti_starfall')}#enquiry",
+            redirect_url=(
+                f"{reverse('properties:binghatti_starfall')}#enquiry"
+            ),
         )
+
         if response:
             return response
 
+    site_url = (
+        getattr(settings, "SITE_URL", "")
+        or "https://spacesmith.ae"
+    ).rstrip("/")
+
+    canonical = (
+        f"{site_url}/properties/binghatti-starfall-al-jaddaf/"
+    )
+
+    meta_title = (
+        "Binghatti Starfall Al Jaddaf Dubai | Apartments"
+    )
+
+    meta_description = (
+        "Explore Binghatti Starfall in Al Jaddaf, Dubai. "
+        "Discover studio, 1 and 2 bedroom apartments, "
+        "amenities, payment plans and investment opportunities."
+    )
+
     context = {
         "property": property_obj,
-        "form": form,
-        "site_url": getattr(settings, "SITE_URL", ""),
+        "form": enquiry_form,
+        "enquiry_form": enquiry_form,
+        "site_url": site_url,
+
+        # SEO metadata
+        "seo_title": meta_title,
+        "meta_title": meta_title,
+        "meta_description": meta_description,
+        "meta_keywords": (
+            "Binghatti Starfall, Binghatti Starfall Al Jaddaf, "
+            "Binghatti Starfall Dubai, apartments in Al Jaddaf"
+        ),
+        "canonical": canonical,
+        "robots": "index, follow",
+        "og_type": "website",
+        "og_image": (
+            f"{site_url}/static/img/binghatti_starfall.webp"
+        ),
     }
+
     return render(request, "binghatti.html", context)
 
 
@@ -4859,7 +4899,7 @@ def luxury_apartments_uae_es(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': 'Apartamentos de lujo en los EAU',
+        'meta_keywords': 'Apartamentos de lujo en los EAU, luxury apartments UAE, luxury apartments in UAE',
         'excerpt': LUXAPT_ES_EXCERPT,
         'canonical': canonical,
         'canonical_en': canonical_en,
@@ -4978,7 +5018,7 @@ def luxury_apartments_uae_fr(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': 'Appartements de luxe aux EAU',
+        'meta_keywords': 'Appartements de luxe aux EAU, luxury apartments UAE, luxury apartments in UAE',
         'excerpt': LUXAPT_FR_EXCERPT,
         'canonical': canonical,
         'canonical_en': canonical_en,
@@ -5106,7 +5146,7 @@ def luxury_apartments_uae_ar(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': 'شقق فاخرة في الإمارات العربية المتحدة',
+        'meta_keywords': 'شقق فاخرة في الإمارات العربية المتحدة, luxury apartments UAE, luxury apartments in UAE',
         'excerpt': LUXAPT_AR_EXCERPT,
 
         # Canonical URLs
@@ -5248,7 +5288,7 @@ def townhouses_villas_uae_es(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': THV_ES_META_KEYWORDS,
+        'meta_keywords': f'{THV_ES_META_KEYWORDS}, townhouses and villas in UAE',
         'search_intent': THV_ES_SEARCH_INTENT,
         'excerpt': THV_ES_EXCERPT,
         'canonical': canonical,
@@ -5384,7 +5424,7 @@ def townhouses_villas_uae_fr(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': THV_FR_PRIMARY_KEYWORD,
+        'meta_keywords': f'{THV_FR_PRIMARY_KEYWORD}, townhouses and villas in UAE',
         'search_intent': THV_FR_SEARCH_INTENT,
         'excerpt': THV_FR_EXCERPT,
 
@@ -5533,7 +5573,7 @@ def townhouses_villas_uae_ar(request):
         'seo_title': seo_title,
         'meta_title': meta_title,
         'meta_description': meta_description,
-        'meta_keywords': THV_AR_PRIMARY_KEYWORD,
+        'meta_keywords': f'{THV_AR_PRIMARY_KEYWORD}, townhouses and villas in UAE',
         'search_intent': THV_AR_SEARCH_INTENT,
         'excerpt': THV_AR_EXCERPT,
 

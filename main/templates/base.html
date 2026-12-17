@@ -11,7 +11,7 @@
   {% block preload %}{% endblock %}
 
   <!-- ================= SEO ================= -->
-<title>{% block title %}{{ seo_title|default:meta_title|default:"Spacesmith Real Estate | We Find Your Space" }}{% endblock %}</title>
+<title>{% block title %}{% if seo_title %}{{ seo_title }}{% elif meta_title %}{{ meta_title }}{% else %}Spacesmith Real Estate | We Find Your Space{% endif %}{% endblock %}</title>
   <meta name="description"
     content="{% block meta_description %}{{ meta_description|default:'Spacesmith Real Estate is a Dubai-based consultancy for residential and commercial property sales, leasing, portfolio management and investment advisory across the UAE.' }}{% endblock %}">
   <meta name="keywords"
