@@ -27,8 +27,12 @@ def words(n):
 class FakeLLM:
     """Answers the company prompts: writes the number of words each step asks."""
 
-    def __init__(self, title=None, price_first=False, india_first=False):
+    def __init__(self, title=None, price_first=False, india_first=False,
+                 excerpt="Living in Dubai Marina explained: transport, homes, "
+                         "family life and what to check before you move.",
+                 stretch=1.0):
         self.title, self.price_first, self.india_first = title, price_first, india_first
+        self.excerpt, self.stretch = excerpt, stretch
         self.calls = 0
         self.plan_prompt = ""
 
@@ -41,6 +45,7 @@ class FakeLLM:
                 "primary_keyword": "something else",
                 "secondary_keywords": ["dubai marina walk", "marina apartments"],
                 "intent": "informational",
+                "excerpt": self.excerpt,
                 "outline": [f"Why {topic}", "Transport", "Dining", "Families",
                             "Renting", "Buying"],
                 "faqs": ["Is it family friendly?", "Is there a metro?",
@@ -48,18 +53,29 @@ class FakeLLM:
 
     def chat(self, prompt, **kw):
         self.calls += 1
+        m = re.search(r"Rewrite the HTML section below to about (\d+) words", prompt)
+        if m:                                           # length fix: keep headings
+            body = prompt.split("Return HTML only.\n\n", 1)[1]
+            heads = "".join(re.findall(r"<h[23]>.*?</h[23]>", body))
+            keep = MAIN if MAIN in body else ""
+            n = int(m.group(1)) - len(keep.split())
+            return f"{heads}<p>{keep} {words(n)}</p>"
         out = []
+        st = self.stretch if self.calls <= 2 else 1.0   # first drafts may be long
         for line in prompt.splitlines():
-            if re.match(r"\d+\. A 150-word introduction", line):
-                out.append(f"<p>{MAIN} {words(150)}</p>")
-            m = re.match(r"\d+\. (<h2>.*?</h2>) followed by (?:at least |a )?(\d+)[- ]word",
-                         line)
+            m = re.match(r"\d+\. A (\d+)-word introduction", line)
             if m:
-                out.append(f"{m.group(1)}<p>{words(int(m.group(2)))}</p>")
+                out.append(f"<p>{MAIN} {words(int(int(m.group(1)) * st) - 4)}</p>")
+            m = re.match(r"\d+\. (<h2>.*?</h2>) followed by (?:about |at least |a )?"
+                         r"(\d+)[- ]word", line)
+            if m:
+                h3 = "<h3>Key points</h3>" if "<h3> subheadings" in line else ""
+                n = int(int(m.group(2)) * st) - (2 if h3 else 0)
+                out.append(f"{m.group(1)}{h3}<p>{words(n)}</p>")
             if re.match(r"\d+\. <h2>Frequently Asked", line):
                 out.append("<h2>Frequently Asked Questions</h2>")
                 for q in re.findall(r"<h3>(.*?)</h3>", line):
-                    out.append(f"<h3>{q}</h3><p>{words(60)}</p>")
+                    out.append(f"<h3>{q}</h3><p>{words(int(50 * st))}</p>")
         if self.price_first and self.calls <= 2:
             out.append("<p>Apartments start from AED 850,000.</p>")
         if self.india_first and self.calls <= 2:
@@ -95,7 +111,14 @@ class CompanyWriter(TestCase):
         gb = GeneratedBlog.objects.get()
         html = gb.content
         self.assertEqual(llm.calls, 2)                       # 2 writing calls
-        self.assertGreaterEqual(gb.word_count, 1000)         # company minimum
+        self.assertTrue(1200 <= gb.word_count <= 1500, gb.word_count)  # incl. FAQ
+        self.assertEqual(gb.word_count, writer.count_words(html))
+        self.assertTrue(gb.excerpt.startswith("Living in Dubai Marina explained"))
+        # every H2 section except Conclusion and FAQ has an H3 subheading
+        before_faq = html.split("<h2>Frequently Asked")[0]
+        for sec in re.split(r"<h2>", before_faq)[1:]:
+            if not sec.startswith("Conclusion"):
+                self.assertIn("<h3>", sec, sec[:60])
         self.assertEqual(gb.primary_keyword, MAIN)           # topic = main keyword
         self.assertEqual(gb.title, f"{MAIN}: A Guide")
         h2 = re.findall(r"<h2>(.*?)</h2>", html)
@@ -103,6 +126,21 @@ class CompanyWriter(TestCase):
         self.assertEqual(len(re.findall(r"<h3>", html.split("Frequently Asked")[1])), 4)
         self.assertIn("Google autocomplete suggestions", gb.research)
         self.assertNotIn("<h1", html)
+
+    def test_too_long_draft_is_brought_into_range(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM(stretch=1.6))                  # ~2,100-word drafts
+        gb = GeneratedBlog.objects.get()
+        self.assertTrue(1200 <= gb.word_count <= 1500, gb.word_count)
+        self.assertNotIn("NOTE:", gb.research)
+
+
+    def test_missing_excerpt_built_from_intro(self):
+        Topic.objects.create(batch=self.batch, title=MAIN)
+        self.run_cmd(FakeLLM(excerpt=""))
+        gb = GeneratedBlog.objects.get()
+        self.assertTrue(gb.excerpt.startswith(MAIN), gb.excerpt)
+        self.assertLessEqual(len(gb.excerpt), 300)
 
     def test_spacesmith_rules_are_in_the_prompt(self):
         base = writer.RULES + writer.SPACESMITH_RULES
@@ -156,9 +194,12 @@ class CompanyWriter(TestCase):
             return orig(prompt, **kw)
         fake.chat = spy
         self.run_cmd(fake)
-        first = [p for p, _ in prompts if "A 150-word introduction" in p][0]
+        first = [p for p, _ in prompts if "-word introduction" in p][0]
         self.assertIn("Do NOT write any conclusion", first)
-        self.assertTrue(all(kw.get("fallback") is False for _, kw in prompts))
+        # like the company script: no model forced, so the big model writes and
+        # the small one takes over only if the big one's daily limit is used up
+        writing = [kw for p, kw in prompts if "Write ONLY these parts" in p]
+        self.assertTrue(all("model" not in kw for kw in writing))
 
     def test_india_content_is_rewritten(self):
         Topic.objects.create(batch=self.batch, title=MAIN)
@@ -178,6 +219,31 @@ class CompanyWriter(TestCase):
         Topic.objects.create(batch=self.batch, title=MAIN)
         self.run_cmd(FakeLLM())
         self.assertEqual(GeneratedBlog.objects.get().title, MAIN)
+
+
+class FitLength(TestCase):
+    def test_only_main_sections_are_resized(self):
+        html = (f"<p>INTRO {words(300)}</p>"
+                + "".join(f"<h2>S{i}</h2><h3>Sub</h3><p>{words(260)}</p>" for i in range(6))
+                + f"<h2>Conclusion</h2><p>CLOSE {words(200)}</p>"
+                + f"<h2>Frequently Asked Questions</h2><h3>Q?</h3><p>FAQ {words(60)}</p>")
+        sent = []
+
+        def fake_chat(prompt, **kw):
+            body = prompt.split("Return HTML only.\n\n", 1)[1]
+            sent.append(body)
+            goal = int(re.search(r"to about (\d+) words", prompt).group(1))
+            return "<h3>Sub</h3><p>" + words(goal) + "</p>"
+
+        with mock.patch.object(writer, "chat", fake_chat):
+            out = writer._fit_length(html, MAIN)
+        self.assertTrue(sent)
+        for body in sent:                       # intro, conclusion, FAQ untouched
+            self.assertNotIn("INTRO", body)
+            self.assertNotIn("CLOSE", body)
+            self.assertNotIn("FAQ", body)
+        self.assertIn("INTRO", out)
+        self.assertTrue(1200 <= writer.count_words(out) <= 1500, writer.count_words(out))
 
 
 class Helpers(TestCase):

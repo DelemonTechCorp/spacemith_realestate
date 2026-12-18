@@ -147,7 +147,7 @@ class Command(BaseCommand):
                 return
 
             html, meta = writer.write(main, plan)
-            words = writer.count_words(html)
+            words = meta["words"]
             research_text = "\n".join([
                 "Google autocomplete suggestions: "
                 + (", ".join(google.get("candidates", [])) or "-"),
@@ -158,13 +158,14 @@ class Command(BaseCommand):
                 "",
                 "Secondary keywords chosen: " + ", ".join(plan["secondary_keywords"]),
                 "Search intent: " + str(plan.get("intent", "")),
-            ])
+            ] + (["", "NOTE: " + meta["length_note"]] if meta["length_note"] else []))
 
             gb = GeneratedBlog.objects.create(
                 topic=topic,
                 title=plan["title"][:200],
                 slug=duplicates.key(plan["title"])[:200],
                 content=html,
+                excerpt=meta["excerpt"],
                 word_count=words,
                 meta_title=meta["meta_title"],
                 meta_description=meta["meta_description"],
@@ -180,7 +181,12 @@ class Command(BaseCommand):
             topic.status = "done"
             topic.error = ""
             topic.save()
-            self.stdout.write(self.style.SUCCESS(f"  done -> draft #{gb.pk} ({words} words)"))
+            self.stdout.write(self.style.SUCCESS(
+                f"  done -> draft #{gb.pk} ({words} words incl. FAQ, "
+                f"{meta['subheadings']} H3 subheadings, excerpt "
+                f"{len(meta['excerpt'])} chars)"))
+            if meta["length_note"]:
+                self.stdout.write(self.style.WARNING(f"  note: {meta['length_note']}"))
             by_model = ", ".join(f"{m.split('/')[-1]} {t:,}"
                                  for m, t in llm.USAGE["by_model"].items())
             self.stdout.write(f"  Groq usage: {llm.USAGE['tokens']:,} tokens in "
