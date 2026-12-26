@@ -18,6 +18,7 @@ from django.utils.text import slugify
 from django.utils.html import strip_tags
 from main.base import TimeStampedModel
 import builtins
+from django.templatetags.static import static
 
 import logging
 logger = logging.getLogger(__name__)
@@ -607,12 +608,15 @@ class Property(TranslatableMixin,TimeStampedModel):
         if self.cover:
             cover = str(self.cover)
 
-            # CRM URL
-            if cover.startswith("http"):
+            # CRM external UR
+            if cover.startswith(("http://", "https://")):
                 return cover
 
-            # Admin upload
-            return f"/{cover}"
+            # # Admin upload
+            # return f"/{cover}"
+            
+            # Admin uploaded image
+            return self.cover.url
 
         # ✅ PRIORITY 2: GALLERY IMAGES
         first_img = self.images.order_by('order').first()
@@ -620,7 +624,7 @@ class Property(TranslatableMixin,TimeStampedModel):
             return first_img.image_url
 
         # ✅ PRIORITY 3: DEFAULT
-        return "/static/images/default.jpg"
+        return static('img/default.webp')
     
     # ── Standardised comparison helpers ──
     @property
@@ -696,7 +700,7 @@ class PropertyImage(TimeStampedModel):
     def image_url(self):
 
         # ✅ CRM URL (stored in image field)
-        if self.image and str(self.image).startswith("http"):
+        if self.image and str(self.image).startswith(("http://", "https://")):
             return str(self.image)
 
         # ✅ Admin uploaded image
@@ -707,7 +711,8 @@ class PropertyImage(TimeStampedModel):
         if self.path_image:
             return self.path_image.url
 
-        return "/static/images/default.jpg"
+        # Default image
+        return static('img/default.webp')
         
     def save(self, *args, **kwargs):
         if not self.order:

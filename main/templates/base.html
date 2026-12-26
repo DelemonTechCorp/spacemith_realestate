@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ lang_code|default:'en' }}"></html>
+<html lang="{{ lang_code|default:'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,10 +56,13 @@
   <meta name="twitter:image"
     content="{% if og_image %}{{ og_image }}{% else %}{% static 'img/og-default.jpg' %}{% endif %}">
 
-  <!-- Favicons -->
-  <link rel="icon" type="image/webp" sizes="32x32" href="{% static 'img/logo-ss-800.webp' %}">
-  <link rel="apple-touch-icon" href="{% static 'img/logo-ss-800.webp' %}">
 
+      <!-- Favicons -->
+    <link rel="icon" type="image/png"
+          href="{% static 'img/logo-ss-800.png' %}">
+
+    <link rel="apple-touch-icon"
+          href="{% static 'img/logo-ss-800.png' %}">
   <!-- Structured data -->
   {% block schema %}
   <script type="application/ld+json">
