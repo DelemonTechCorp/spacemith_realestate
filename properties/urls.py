@@ -50,7 +50,6 @@ urlpatterns = [
     path('valley-by-emaar-dubai/', views.valley_by_emaar, name='valley_by_emaar'),
     path('seefa-by-alef-sharjah/', views.seefa_by_alef, name='seefa_by_alef'),
     path('binghatti-starfall-al-jaddaf/', views.binghatti_starfall, name='binghatti_starfall'),
-<<<<<<< HEAD
     path("shahrukhz-residences/", views.shahrukhz, name="shahrukhz"),
     path("kore-by-imtiaz/", views.kure, name="kure"),
     path('greenwoods-by-aldar/', views.greenwoods, name='greenwoods'),
@@ -66,9 +65,6 @@ urlpatterns = [
     path('fr/luxury-apartments-uae/', views.luxury_apartments_uae_fr, name='luxury_apartments_uae_fr'),
     path('ar/luxury-apartments-uae/', views.luxury_apartments_uae_ar, name='luxury_apartments_uae_ar'),
     
-=======
-    path('shahrukhz-residences/', views.shahrukhz, name='shahrukhz'),
->>>>>>> 43d964a (done)
 
     # ───────── PROPERTY DETAIL: MUST BE LAST ─────────
     re_path(r'^(?P<slug>[\w\-/]+?)/?$', views.property_detail, name='property_detail'),
