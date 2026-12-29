@@ -4,8 +4,20 @@ from datetime import date
 from django.conf import settings
 from openai import OpenAI, RateLimitError, NotFoundError
 
-client = OpenAI(api_key=settings.GROQ_API_KEY,
-                base_url="https://api.groq.com/openai/v1")
+_client = None
+
+def _get_client():
+    global _client
+    if not settings.GROQ_API_KEY:
+        raise RuntimeError(
+            "GROQ_API_KEY is missing. Add it to your local .env to generate blogs."
+        )
+    if _client is None:
+        _client = OpenAI(
+            api_key=settings.GROQ_API_KEY,
+            base_url="https://api.groq.com/openai/v1"
+        )
+    return _client
 
 
 _exhausted = {}      # model -> date its daily quota ran out
@@ -48,12 +60,13 @@ def chat(prompt, system="You are an expert SEO content writer.",
     if not models:
         raise DailyLimitReached("Groq daily token limit reached; the topic will "
                                 "be written on a later run.")
+    api_client = _get_client()
     last = None
     for m in models:
         for attempt in range(6):
             try:
                 kw = {"response_format": {"type": "json_object"}} if json_mode else {}
-                r = client.chat.completions.create(
+                r = api_client.chat.completions.create(
                     model=m, temperature=temperature,
                     max_tokens=max_tokens + 1500,          # room for reasoning
                     extra_body={"reasoning_effort": "low"},
@@ -107,10 +120,11 @@ def chat_search(prompt, max_tokens=2500):
     # the small model by default: web search reads many pages (many tokens) and
     # the small model has its own free daily limit, so the big one is kept for writing
     model = getattr(settings, "GROQ_SEARCH_MODEL", settings.GROQ_FAST_MODEL)
+    api_client = _get_client()
     last = None
     for attempt in range(4):
         try:
-            r = client.chat.completions.create(
+            r = api_client.chat.completions.create(
                 model=model, temperature=0.3, max_tokens=max_tokens + 1500,
                 messages=[{"role": "system",
                            "content": "You are an SEO research analyst for a Dubai "
