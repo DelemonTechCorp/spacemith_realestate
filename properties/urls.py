@@ -24,6 +24,8 @@ urlpatterns = [
     path('ready/page/<int:page>/', views.ready_properties, name='ready_properties_page'),
 
     path('off-plan/', views.offplan_properties, name='offplan_properties'),
+    # NEW: page 2+ of the all-cities off-plan list (must sit above the <city> routes)
+    path('off-plan/page/<int:page>/', views.offplan_properties, name='offplan_properties_page'),
     path('off-plan/<slug:city>/', views.offplan_properties, name='offplan_properties_city'),
     path('off-plan/<slug:city>/page/<int:page>/', views.offplan_properties, name='offplan_properties_city_page'),
 
@@ -38,7 +40,6 @@ urlpatterns = [
     path('developers/<slug:slug>/', views.developer_detail, name='developer_detail'),
 
     # ───────── AREAS ─────────
-        
     path('areas/', views.district_list, name='district_list'),
     path('areas/<slug:slug>/page/<int:page>/', views.district_detail, name='district_detail_page'),
     path('areas/<slug:slug>/', views.district_detail, name='district_detail'),
@@ -49,7 +50,7 @@ urlpatterns = [
     path('valley-by-emaar-dubai/', views.valley_by_emaar, name='valley_by_emaar'),
     path('seefa-by-alef-sharjah/', views.seefa_by_alef, name='seefa_by_alef'),
     path('binghatti-starfall-al-jaddaf/', views.binghatti_starfall, name='binghatti_starfall'),
-    path("shahrukhz-residences/", views.shahrukhz, name="shahrukhz"),
+    path('shahrukhz-residences/', views.shahrukhz, name='shahrukhz'),
 
     # ───────── PROPERTY DETAIL: MUST BE LAST ─────────
     re_path(r'^(?P<slug>[\w\-/]+?)/?$', views.property_detail, name='property_detail'),

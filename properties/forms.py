@@ -1,5 +1,5 @@
 from django import forms
-from .models import PropertyEnquiry
+from main.models import GeneralEnquiry
 
 
 class PropertyEnquiryForm(forms.ModelForm):
@@ -15,7 +15,7 @@ class PropertyEnquiryForm(forms.ModelForm):
     website = forms.CharField(required=False, widget=forms.HiddenInput)   # honey pot
     
     class Meta:
-        model = PropertyEnquiry
+        model = GeneralEnquiry      # properties come from XOPP, so no local property to link
         fields = ['name', 'email', 'phone', 'whatsapp', 'message']
     
     # honey pot   

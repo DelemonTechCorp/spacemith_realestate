@@ -2,55 +2,16 @@
 # Create your views here.
 import math
 from django.shortcuts import render
-from django.db.models import Max
 from django.utils import timezone
-from properties.models import City, District, GroupedApartment, Property, PropertyType
-from django.db.models import Case, IntegerField, Q, Value, When
 from blogs.models import BlogPost
-from properties.models import DeveloperCompany
+from properties.views import xopp_home_context
 from .models import InstagramHighlight, Testimonial, Newsletter
  
 
 
 
-ELLINGTON_PROPERTY_SLUG = 'al-yalayis-1/dubai/ellington-master-community-al-yalayis-1'
-
 def home(request):
-    top = Property.objects.filter(is_active=True).aggregate(m=Max('price'))['m']
-    max_price = int(math.ceil(float(top or 20000000) / 500000) * 500000)
-
-    districts = list(
-        District.objects.filter(is_active=True, properties__is_active=True)
-        .select_related('city').order_by('city__name', 'name').distinct()
-    )
-    cities = City.objects.filter(is_active=True, properties__is_active=True).order_by('name').distinct()
-
-    locations = []
-    for city in cities:
-        matches = [d for d in districts if d.city_id == city.id]
-        if matches:
-            locations.append({'city': city, 'districts': matches})
-
-    bedrooms = (
-        GroupedApartment.objects
-        .filter(is_active=True, property_obj__is_active=True, no_of_bedrooms__gt=0)
-        .values_list('no_of_bedrooms', flat=True).order_by('no_of_bedrooms').distinct()
-    )
-    
-    featured_properties = (
-    Property.objects
-    .filter(is_active=True)
-    .exclude(slug=ELLINGTON_PROPERTY_SLUG)
-    .select_related(
-        'developer_company',
-        'city',
-        'district',
-        'property_status'
-    )
-    .order_by('-created_at')[:8]
-)
-
-        # ── Latest insights (home page teaser) ─────────────────────
+    # ── Latest insights (home page teaser) ─────────────────────
     latest_posts = (
         BlogPost.objects
         .select_related('author')
@@ -59,12 +20,7 @@ def home(request):
     )
     
     return render(request, 'home.html', {
-        'locations': locations,
-        'types': PropertyType.objects.filter(is_active=True).order_by('name'),
-        'bedroom_options': list(bedrooms),
-        'max_price': max_price,
-        'price_step': 500000,
-        'featured_properties': featured_properties,
+        **xopp_home_context(),
         'latest_posts': latest_posts,
         'meta_title': 'Spacesmith Real Estate | We Find Your Space',
         'meta_description': 'Discover off-plan launches and ready properties across Dubai. Explore luxury apartments, villas, and investment opportunities with SpaceSmith Real Estate.',

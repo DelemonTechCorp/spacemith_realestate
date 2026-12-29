@@ -2,8 +2,12 @@
 
 import django.core.validators
 import django.db.models.deletion
-import properties.models
 from django.db import migrations, models
+
+
+class TranslatableMixin:
+    """Stand-in for the removed models.py helper; it has no database effect."""
+
 
 
 class Migration(migrations.Migration):
@@ -32,7 +36,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['-is_default', 'name'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='PropertyStatus',
@@ -50,7 +54,7 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'Property Statuses',
                 'ordering': ['name'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='SalesStatus',
@@ -70,7 +74,7 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'Sales Statuses',
                 'ordering': ['name'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='City',
@@ -91,7 +95,7 @@ class Migration(migrations.Migration):
                 'ordering': ['name'],
                 'indexes': [models.Index(fields=['is_active', 'name'], name='properties__is_acti_744c5f_idx')],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='DeveloperCompany',
@@ -120,7 +124,7 @@ class Migration(migrations.Migration):
                 'ordering': ['name'],
                 'indexes': [models.Index(fields=['is_active', 'name'], name='properties__is_acti_10fafa_idx')],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='District',
@@ -140,7 +144,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['city__name', 'name'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='PaymentPlanValue',
@@ -159,7 +163,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['order', 'id'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.CreateModel(
             name='Property',
@@ -201,7 +205,7 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'Properties',
                 'ordering': ['-created_at'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.AddField(
             model_name='paymentplan',
@@ -293,7 +297,7 @@ class Migration(migrations.Migration):
                 'ordering': ['name'],
                 'indexes': [models.Index(fields=['is_active', 'name'], name='properties__is_acti_017d0c_idx')],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.AddField(
             model_name='property',
@@ -338,7 +342,7 @@ class Migration(migrations.Migration):
                 'ordering': ['name'],
                 'indexes': [models.Index(fields=['is_active', 'name'], name='properties__is_acti_016a1d_idx')],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.AddField(
             model_name='property',
@@ -373,7 +377,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['grouped_apartment', 'unit_no'],
             },
-            bases=(properties.models.TranslatableMixin, models.Model),
+            bases=(TranslatableMixin, models.Model),
         ),
         migrations.AddIndex(
             model_name='district',

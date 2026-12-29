@@ -70,6 +70,16 @@
   }
 
   /* ---- About ---- */
+  .adet-stats { display: grid; gap: 2rem; padding-block: 1.5rem 2rem; }
+  @media (min-width: 860px) { .adet-stats { grid-template-columns: 1fr 1fr; } }
+  .adet-stats h2 { font-family: var(--font-display); font-size: 1.25rem; margin-bottom: .75rem; }
+  .adet-stats ul { list-style: none; margin: 0; padding: 0; max-height: 20rem; overflow-y: auto; }
+  .adet-stats a {
+    display: flex; justify-content: space-between; gap: 1rem; padding: .625rem 0;
+    border-bottom: 1px solid var(--border); font-size: .875rem; color: var(--foreground);
+  }
+  .adet-stats a:hover b { color: var(--primary); }
+  .adet-stats span { color: var(--muted-foreground); text-align: right; }
   .adet-about { padding-block: 3rem 1rem; }
   .adet-about h2 {
     margin: 0 0 1rem; font-family: var(--font-display);
@@ -388,6 +398,12 @@
         <span>{{ developer_count|pluralize:"Developer,Developers" }}</span>
       </div>
       {% endif %}
+      {% if available_units %}
+      <div class="adet-fact">
+        <strong>{{ available_units|intcomma }}</strong>
+        <span>Available {{ available_units|pluralize:"Unit,Units" }}</span>
+      </div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -400,6 +416,37 @@
     <p>{{ para }}</p>
   {% endfor %}
 </section>
+
+{% if type_stats or developer_stats %}
+<section class="container-page adet-stats">
+  {% if type_stats %}
+  <div>
+    <h2>Property types in {{ district.name }}</h2>
+    <ul>
+      {% for t in type_stats %}
+      <li><a href="{% url 'properties:district_detail' district.slug %}?type={{ t.slug }}">
+        <b>{{ t.name }}</b>
+        <span>{{ t.count }} listing{{ t.count|pluralize }}{% if t.low_price %} &middot; from AED {{ t.low_price|floatformat:0|intcomma }}{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if developer_stats %}
+  <div>
+    <h2>Developers in {{ district.name }}</h2>
+    <ul>
+      {% for d in developer_stats %}
+      <li><a href="{% url 'properties:district_detail' district.slug %}?developer={{ d.slug }}">
+        <b>{{ d.name }}</b>
+        <span>{{ d.count }} listing{{ d.count|pluralize }}{% if d.low_price %} &middot; from AED {{ d.low_price|floatformat:0|intcomma }}{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
 
 
 <!-- ================= FILTERS ================= -->
@@ -459,20 +506,23 @@
           </select>
         </div>
 
+        {% if handover_options %}
         <div class="adet-field">
-          <label for="f-unit">Unit type</label>
-          <select id="f-unit" name="unit_type">
-            <option value="">All unit types</option>
-            {% for u in unit_types %}
-              <option value="{{ u }}" {% if u == active_unit_type %}selected{% endif %}>{{ u }}</option>
+          <label for="f-handover">Handover year</label>
+          <select id="f-handover" name="handover">
+            <option value="">Any year</option>
+            {% for year in handover_options %}
+              <option value="{{ year }}" {% if year|stringformat:"s" == active_handover %}selected{% endif %}>{{ year }}</option>
             {% endfor %}
           </select>
         </div>
+        {% endif %}
 
         <div class="adet-field">
           <label for="f-beds">Bedrooms</label>
           <select id="f-beds" name="bedrooms">
             <option value="">Any</option>
+            <option value="studio" {% if active_bedrooms == 'studio' %}selected{% endif %}>Studio</option>
             {% for b in "12345" %}
               <option value="{{ b }}" {% if b == active_bedrooms %}selected{% endif %}>{{ b }}+</option>
             {% endfor %}
@@ -517,10 +567,10 @@
   <div class="adet-pills">
     {% if active_search %}<span class="adet-pill">&ldquo;{{ active_search }}&rdquo; <a href="#" data-drop="q">&times;</a></span>{% endif %}
     {% if active_status %}<span class="adet-pill">{{ active_status|title }} <a href="#" data-drop="status">&times;</a></span>{% endif %}
+    {% if active_handover %}<span class="adet-pill">Handover {{ active_handover }} <a href="#" data-drop="handover">&times;</a></span>{% endif %}
     {% if active_type %}<span class="adet-pill">{{ active_type|title }} <a href="#" data-drop="type">&times;</a></span>{% endif %}
     {% if active_developer %}<span class="adet-pill">{{ active_developer|title }} <a href="#" data-drop="developer">&times;</a></span>{% endif %}
-    {% if active_unit_type %}<span class="adet-pill">{{ active_unit_type }} <a href="#" data-drop="unit_type">&times;</a></span>{% endif %}
-    {% if active_bedrooms %}<span class="adet-pill">{{ active_bedrooms }}+ beds <a href="#" data-drop="bedrooms">&times;</a></span>{% endif %}
+    {% if active_bedrooms %}<span class="adet-pill">{% if active_bedrooms == 'studio' %}Studio{% else %}{{ active_bedrooms }}+ beds{% endif %} <a href="#" data-drop="bedrooms">&times;</a></span>{% endif %}
     {% if active_price_min or active_price_max %}
       <span class="adet-pill">AED {{ active_price_min|default:"0" }} &ndash; {{ active_price_max|default:"any" }} <a href="#" data-drop="price_min,price_max">&times;</a></span>
     {% endif %}
@@ -547,7 +597,7 @@
       {% for property in properties %}
         <a class="pcard" href="{% url 'properties:property_detail' property.slug %}?return={{ request.get_full_path|urlencode }}">
           <div class="pcard__media">
-            <img src="{{ property.cover_image }}" alt="{{ property.title }}"
+            <img src="{{ property.card_image }}" onerror="this.onerror=null;this.src='{% static 'img/property-placeholder.svg' %}'" alt="{{ property.title }}"
                  loading="lazy" width="600" height="375">
             {% if property.property_status %}
               <span class="pcard__badge {% if property.property_status.slug == 'off-plan' %}pcard__badge--offplan{% endif %}">
@@ -583,9 +633,11 @@
               {% endif %}
               {% if property.compare_unit_size_range %}
                 <span>{{ property.compare_unit_size_range }}</span>
+              {% else %}
+                <span>Size on request</span>
               {% endif %}
-              {% if property.delivery_date %}
-                <span>Handover {{ property.delivery_date|date:"M Y" }}</span>
+              {% if property.handover_display %}
+                <span>Handover {{ property.handover_display }}</span>
               {% endif %}
             </div>
           </div>
@@ -732,10 +784,10 @@
     var pill = e.target.closest('[data-drop]');
     if (!pill) return;
     e.preventDefault();
-    var url = new URL(window.location.href);
-    pill.dataset.drop.split(',').forEach(function (k) { url.searchParams.delete(k); });
-    url.searchParams.delete('page');
-    window.location.href = url.pathname + (url.search || '');
+    pill.dataset.drop.split(',').forEach(function (key) {
+      if (form.elements[key]) form.elements[key].value = '';
+    });
+    submit();
   });
 })();
 </script>

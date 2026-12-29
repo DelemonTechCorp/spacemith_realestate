@@ -411,7 +411,7 @@
       {% for property in properties %}
         <a class="pcard" href="{% url 'properties:property_detail' property.slug %}?return={{ request.get_full_path|urlencode }}">
           <div class="pcard__media">
-            <img src="{{ property.cover_image }}" alt="{{ property.title }}"
+            <img src="{{ property.card_image }}" onerror="this.onerror=null;this.src='{% static 'img/property-placeholder.svg' %}'" alt="{{ property.title }}"
                  loading="lazy" width="600" height="375">
             {% if property.property_status %}
               <span class="pcard__badge {% if property.property_status.slug == 'off-plan' %}pcard__badge--offplan{% endif %}">
@@ -445,9 +445,11 @@
               {% endif %}
               {% if property.compare_unit_size_range %}
                 <span>{{ property.compare_unit_size_range }}</span>
+              {% else %}
+                <span>Size on request</span>
               {% endif %}
-              {% if property.delivery_date %}
-                <span>Handover {{ property.delivery_date|date:"M Y" }}</span>
+              {% if property.handover_display %}
+                <span>Handover {{ property.handover_display }}</span>
               {% endif %}
             </div>
           </div>

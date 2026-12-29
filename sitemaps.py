@@ -16,11 +16,10 @@ Defines dynamic XML sitemaps for:
 
 from django.contrib.sitemaps import Sitemap
 from django.utils import timezone
-from properties.models import Property, DeveloperCompany, District
+from properties.services.xopp_service import XOPPService, _parse_date
+from properties.views import _base_items
 from blogs.models import BlogPost
 
-
-ELLINGTON_PROPERTY_SLUG = 'al-yalayis-1/dubai/ellington-master-community-al-yalayis-1'
 
 # ─────────────────────────────────────────────────────────────
 # STATIC PAGES SITEMAP (FIXED — paths only)
@@ -47,7 +46,7 @@ class StaticPagesSitemap(Sitemap):
             {'path': '/faq/', 'priority': 0.6, 'changefreq': 'monthly'},
             {'path': '/privacy-policy/', 'priority': 0.5, 'changefreq': 'monthly'},
             {'path': '/properties/ellington-new-launch-dubai/', 'priority': 0.9, 'changefreq': 'weekly'},
-            {'path': '/properties/azizi-florece/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/azizi-florence/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/valley-by-emaar-dubai/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/seefa-by-alef-sharjah/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/binghatti-starfall-al-jaddaf/', 'priority': 0.9, 'changefreq': 'weekly'},
@@ -86,6 +85,14 @@ def _get_lastmod(obj):
     return obj.created_at
 
 
+def _xopp_items(status_slug=None):
+    """XOPP properties, newest first, one entry per URL."""
+    unique = {}
+    for prop in _base_items(status_slug):
+        unique.setdefault(prop['slug'], prop)
+    return sorted(unique.values(), key=lambda p: p.get('created_sort') or '', reverse=True)
+
+
 # ─────────────────────────────────────────────────────────────
 # PROPERTIES SITEMAP (All active properties)
 # ─────────────────────────────────────────────────────────────
@@ -96,20 +103,15 @@ class PropertySitemap(Sitemap):
     priority = 0.8
     
     def items(self):
-        return Property.objects.filter(is_active=True).exclude(slug=ELLINGTON_PROPERTY_SLUG).order_by('-created_at')
+        return _xopp_items()
     
     def location(self, item):
         # Return path only — Django adds domain
-        return f'/properties/{item.slug}/'
+        return f'/properties/{item["slug"]}/'
     
     def lastmod(self, item):
-        return _get_lastmod(item)
+        return _parse_date(item.get('created_sort'))
     
-    def priority(self, item):
-        # Featured/priority properties rank higher
-        if hasattr(item, 'is_featured') and item.is_featured:
-            return 0.9
-        return 0.8
 
 
 # ─────────────────────────────────────────────────────────────
@@ -122,16 +124,13 @@ class ReadyPropertiesSitemap(Sitemap):
     priority = 0.85
     
     def items(self):
-        return Property.objects.filter(
-            is_active=True,
-            property_status__slug='ready'
-        ).order_by('-created_at')
+        return _xopp_items('ready')
     
     def location(self, item):
-        return f'/properties/{item.slug}/'
+        return f'/properties/{item["slug"]}/'
     
     def lastmod(self, item):
-        return _get_lastmod(item)
+        return _parse_date(item.get('created_sort'))
 
 
 # ─────────────────────────────────────────────────────────────
@@ -144,16 +143,13 @@ class OffPlanPropertiesSitemap(Sitemap):
     priority = 0.85
     
     def items(self):
-        return Property.objects.filter(
-            is_active=True,
-            property_status__slug='off-plan'
-        ).exclude(slug=ELLINGTON_PROPERTY_SLUG).order_by('-created_at')
+        return _xopp_items('off-plan')
     
     def location(self, item):
-        return f'/properties/{item.slug}/'
+        return f'/properties/{item["slug"]}/'
     
     def lastmod(self, item):
-        return _get_lastmod(item)
+        return _parse_date(item.get('created_sort'))
 
 
 # ─────────────────────────────────────────────────────────────
@@ -166,24 +162,15 @@ class DevelopersSitemap(Sitemap):
     priority = 0.7
     
     def items(self):
-        from django.db.models import Q, Count
-        return (
-            DeveloperCompany.objects
-            .filter(is_active=True)
-            .annotate(prop_count=Count('properties', filter=Q(properties__is_active=True)))
-            .filter(prop_count__gt=0)
-            .order_by('-prop_count')
-        )
+        return sorted(XOPPService.build_developers(_base_items()),
+                      key=lambda d: -d['properties_count'])
     
     def location(self, item):
-        return f'/properties/developers/{item.slug}/'
-    
-    def lastmod(self, item):
-        return _get_lastmod(item)
+        return f'/properties/developers/{item["slug"]}/'
     
     def priority(self, item):
         # Developers with more properties rank slightly higher
-        if item.prop_count > 20:
+        if item['properties_count'] > 20:
             return 0.8
         return 0.7
 
@@ -198,26 +185,17 @@ class AreasSitemap(Sitemap):
     priority = 0.75
     
     def items(self):
-        from django.db.models import Q, Count
-        return (
-            District.objects
-            .filter(is_active=True)
-            .annotate(prop_count=Count('properties', filter=Q(properties__is_active=True)))
-            .filter(prop_count__gt=0)
-            .order_by('-prop_count')
-        )
+        return sorted(XOPPService.build_areas(_base_items()),
+                      key=lambda a: -a['properties_count'])
     
     def location(self, item):
-        return f'/properties/areas/{item.slug}/'
-    
-    def lastmod(self, item):
-        return _get_lastmod(item)
+        return f'/properties/areas/{item["slug"]}/'
     
     def priority(self, item):
         # High-stock areas rank higher
-        if item.prop_count > 30:
+        if item['properties_count'] > 30:
             return 0.85
-        elif item.prop_count > 15:
+        elif item['properties_count'] > 15:
             return 0.8
         return 0.75
 
