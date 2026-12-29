@@ -422,7 +422,7 @@
            data-pin-id="{{ property.pk }}"
            href="{% url 'properties:property_detail' property.slug %}">
           <div class="pcard__media">
-            <img src="{{ property.cover_image }}" alt="{{ property.title }}"
+            <img src="{{ property.card_image }}" onerror="this.onerror=null;this.src='{% static 'img/property-placeholder.svg' %}'" alt="{{ property.title }}"
                  loading="lazy" width="480" height="300">
             {% if property.property_status %}
               <span class="pcard__badge {% if property.property_status.slug == 'off-plan' %}pcard__badge--offplan{% endif %}">

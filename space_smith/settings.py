@@ -117,17 +117,28 @@ WSGI_APPLICATION = 'space_smith.wsgi.application'
 # DATABASE
 # ====================
 
-
 DATABASES = {
     'default': {
-        'ENGINE':   config('DB_ENGINE'),
-        'NAME':     config('DB_NAME'),
-        'USER':     config('DB_USER'),
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST':     config('DB_HOST'),
-        'PORT':     config('DB_PORT'),
+        'ENGINE':   config('DB_ENGINE',   default='django.db.backends.sqlite3'),
+        'NAME':     config('DB_NAME',     default=str(BASE_DIR / 'db.sqlite3')),
+        'USER':     config('DB_USER',     default=''),
+        'PASSWORD': config('DB_PASSWORD', default=''),
+        'HOST':     config('DB_HOST',     default=''),
+        'PORT':     config('DB_PORT',     default=''),
     }
 }
+
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE':   config('DB_ENGINE',   default='django.db.backends.postgresql'),
+#         'NAME':     config('DB_NAME'),
+#         'USER':     config('DB_USER'),
+#         'PASSWORD': config('DB_PASSWORD'),
+#         'HOST':     config('DB_HOST',     default='localhost'),
+#         'PORT':     config('DB_PORT',     default='5432'),
+#     }
+# }
 
 
 # ====================
@@ -235,8 +246,11 @@ CKEDITOR_5_CONFIGS = {
 
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'luxehaven-cache',
+        # On disk so the XOPP catalogue (~95 s to download) survives restarts
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': BASE_DIR / '.cache',
+        # default is 300, after which random entries (even the catalogue) are culled
+        'OPTIONS': {'MAX_ENTRIES': 20000},
     }
 }
 
@@ -385,7 +399,8 @@ SITE_URL = 'https://spacesmith.ae'
 
 
 
-# ============================
+# =====================
+
 # X-OPP ERP CRM INTEGRATION
 # ============================
 
@@ -402,3 +417,7 @@ GROQ_FAST_MODEL   = config('GROQ_FAST_MODEL',   default='openai/gpt-oss-20b')
 BLOG_AUTOMATION_AUTHOR = 'Spacesmith Team'   # a BlogAuthor name; else first active author
 BLOG_PUBLISH_TIMEZONE  = 'Asia/Dubai'        # TIME_ZONE is UTC, slots use Dubai time
 BLOG_PUBLISH_TIME      = (9, 0)              # planned publish time for drafts
+XOPP_BASE_URL = config("XOPP_BASE_URL", default="https://x-opperp.com/api/v1/partner")
+XOPP_API_KEY = config("XOPP_API_KEY", default="")
+XOPP_BASE_URL = config('XOPP_BASE_URL', default='https://x-opperp.com/api/v1/partner')
+XOPP_API_KEY  = config('XOPP_API_KEY', default='')

@@ -319,6 +319,8 @@
             <p class="acard__count">
               <strong>{{ area.prop_count }}</strong>
               propert{{ area.prop_count|pluralize:"y,ies" }} listed
+              {% if area.min_price %}<br>From AED {{ area.min_price|floatformat:0|intcomma }}{% endif %}
+              {% if area.offplan_count or area.ready_count %}<br>{% if area.offplan_count %}{{ area.offplan_count }} off-plan{% endif %}{% if area.offplan_count and area.ready_count %} &middot; {% endif %}{% if area.ready_count %}{{ area.ready_count }} ready{% endif %}{% endif %}
             </p>
           </span>
         </a>

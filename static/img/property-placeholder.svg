@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" role="img" aria-label="Photo coming soon">
+  <rect width="600" height="375" fill="#0a2a20"/>
+  <g fill="none" stroke="#d4af37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M225 215V120l55-28v123M280 130h50v85M330 155h45v60M205 215h190"/>
+    <path d="M243 135h18M243 155h18M243 175h18M296 150h18M296 170h18M296 190h18M345 175h14M345 193h14"/>
+  </g>
+  <text x="300" y="262" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#f6f2e9">Photo coming soon</text>
+  <text x="300" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#d4af37">SPACESMITH REAL ESTATE</text>
+</svg>

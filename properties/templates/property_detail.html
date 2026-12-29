@@ -172,6 +172,8 @@
   }
 
   /* ---- Sections ---- */
+  .pd-subhead { font-family: var(--font-display); font-size: 1.0625rem; color: var(--foreground); margin: 1.25rem 0 .625rem; }
+  .pd-unitlist > summary { cursor: pointer; font-weight: 600; color: var(--primary); padding: .5rem 0; }
   .pd-section { margin-top: 2.5rem; }
   @media (min-width: 768px) { .pd-section { margin-top: 3rem; } }
   .pd-section > h2 {
@@ -625,9 +627,11 @@
         {% endif %}
         {% if property.compare_unit_size_range %}
           <div class="pd-fact"><dt>Unit sizes</dt><dd>{{ property.compare_unit_size_range }}</dd></div>
+        {% else %}
+          <div class="pd-fact"><dt>Unit sizes</dt><dd>On request</dd></div>
         {% endif %}
-        {% if property.delivery_date %}
-          <div class="pd-fact"><dt>Handover</dt><dd>{{ property.delivery_date|date:"M Y" }}</dd></div>
+        {% if property.handover_display %}
+          <div class="pd-fact"><dt>Handover</dt><dd>{{ property.handover_display }}</dd></div>
         {% endif %}
         {% if property.property_type %}
           <div class="pd-fact"><dt>Type</dt><dd>{{ property.property_type.name }}</dd></div>
@@ -635,8 +639,24 @@
         {% if property.completion_rate %}
           <div class="pd-fact"><dt>Construction</dt><dd>{{ property.completion_rate|floatformat:0 }}% complete</dd></div>
         {% endif %}
+        <div class="pd-fact"><dt>Payment plan</dt><dd><a href="#payment-plan">{% if property.payment_summary %}{{ property.payment_summary }}{% elif property.payment_plans %}See details{% else %}On request{% endif %}</a></dd></div>
         {% if property.sales_status %}
           <div class="pd-fact"><dt>Sales status</dt><dd>{{ property.sales_status.name }}</dd></div>
+        {% endif %}
+        {% if property.price_max %}
+          <div class="pd-fact"><dt>Prices up to</dt><dd>AED {{ property.price_max|floatformat:0|intcomma }}</dd></div>
+        {% endif %}
+        {% if property.available_units %}
+          <div class="pd-fact"><dt>Available units</dt><dd>{{ property.available_units|intcomma }}</dd></div>
+        {% endif %}
+        {% if property.residential_units %}
+          <div class="pd-fact"><dt>Residential units</dt><dd>{{ property.residential_units|intcomma }}</dd></div>
+        {% endif %}
+        {% if property.commercial_units %}
+          <div class="pd-fact"><dt>Commercial units</dt><dd>{{ property.commercial_units|intcomma }}</dd></div>
+        {% endif %}
+        {% if property.rental_guarantee %}
+          <div class="pd-fact"><dt>Rental guarantee</dt><dd>{{ property.rental_guarantee|floatformat:"-2" }}%</dd></div>
         {% endif %}
       </dl>
 
@@ -644,7 +664,7 @@
       {% if property.description %}
       <section class="pd-section">
         <h2>About {{ property.title }}</h2>
-        <div class="pd-prose pd-clamp" id="pdDesc">{{ property.description|safe }}</div>
+        <div class="pd-prose pd-clamp" id="pdDesc">{{ property.description_html|safe }}</div>
         <button type="button" class="pd-more" id="pdDescMore">Read More</button>
       </section>
       {% endif %}
@@ -669,7 +689,7 @@
               <tr>
                 <td data-label="Unit type" class="u-type">{{ unit.apartment_type|default:"Residence" }}</td>
                 <td data-label="Beds">
-                  {% if unit.no_of_bedrooms == 0 %}Studio{% else %}{{ unit.no_of_bedrooms }} BR{% endif %}
+                  {% if unit.no_of_bedrooms == 0 %}Studio{% elif unit.no_of_bedrooms %}{{ unit.no_of_bedrooms }} BR{% else %}{{ unit.bedroom_label|default:"—" }}{% endif %}
                 </td>
                 <td data-label="Size">
                   {% if unit.min_area %}
@@ -690,21 +710,70 @@
       </section>
       {% endif %}
 
-      <!-- Payment plan -->
-      {% if default_plan %}
+      <!-- Individual units -->
+      {% if unit_rows %}
       <section class="pd-section">
-        <h2>{{ default_plan.name }}</h2>
-        {% if default_plan.description %}
-          <p class="pd-prose">{{ default_plan.description }}</p>
-        {% endif %}
+        <details class="pd-unitlist">
+          <summary>View individual units ({{ unit_total|intcomma }})</summary>
+          <div class="pd-tablewrap">
+            <table class="pd-units">
+              <thead>
+                <tr>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Floor</th>
+                  <th scope="col">Beds</th>
+                  <th scope="col">Size</th>
+                  <th scope="col">View</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in unit_rows %}
+                <tr>
+                  <td data-label="Unit" class="u-type">{{ u.unit_no|default:"—" }}{% if u.floor_plan %} <a href="{{ u.floor_plan }}" target="_blank" rel="noopener">Floor plan</a>{% endif %}</td>
+                  <td data-label="Floor">{{ u.floor_no|default:"—" }}</td>
+                  <td data-label="Beds">{{ u.bedroom_label|default:"—" }}{% if u.bathrooms %} / {{ u.bathrooms }} bath{% endif %}</td>
+                  <td data-label="Size">{% if u.area %}{{ u.area|intcomma }} sq ft{% else %}—{% endif %}</td>
+                  <td data-label="View">{{ u.view|default:"—" }}</td>
+                  <td data-label="Price" class="u-price">{% if u.price %}AED {{ u.price|floatformat:0|intcomma }}{% else %}On request{% endif %}</td>
+                  <td data-label="Status">{{ u.status|default:"Enquire" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if unit_total > unit_rows|length %}
+            <p class="pd-prose">Showing {{ unit_rows|length }} of {{ unit_total|intcomma }} units. Contact us for the full list.</p>
+          {% endif %}
+        </details>
+      </section>
+      {% endif %}
+
+      <!-- Payment plans -->
+      {% if property.payment_plans %}
+      <section class="pd-section" id="payment-plan">
+        <h2>Payment Plan{{ property.payment_plans|length|pluralize }}</h2>
+        {% for plan in property.payment_plans %}
+        {% if plan.name != "Payment Plan" %}<h3 class="pd-subhead">{{ plan.name }}</h3>{% endif %}
+        {% if plan.description %}<p class="pd-prose">{{ plan.description }}</p>{% endif %}
+        {% if plan.values %}
         <div class="pd-plan">
-          {% for step in default_plan.values.all %}
+          {% for step in plan.values %}
           <div class="pd-step">
-            <strong>{% if step.percentage %}{{ step.percentage|floatformat:"-2" }}%{% else %}{{ step.value|default:"—" }}{% endif %}</strong>
-            <span>{{ step.name }}{% if step.percentage and step.value %}<br>{{ step.value }}{% endif %}</span>
+            <strong>{{ step.percentage|floatformat:"-2" }}%</strong>
+            <span>{{ step.name }}{% if step.value %}<br>{{ step.value }}{% endif %}</span>
           </div>
           {% endfor %}
         </div>
+        {% endif %}
+        {% endfor %}
+      </section>
+      {% else %}
+      <section class="pd-section" id="payment-plan">
+        <h2>Payment Plan</h2>
+        <p class="pd-prose">Payment options for {{ property.title }} are available on request.
+          <a href="#pdEnquire" style="color:var(--primary);font-weight:600;">Ask for the payment plan</a></p>
       </section>
       {% endif %}
 
@@ -737,6 +806,14 @@
                data-label="{{ property.title }}"></div>
         {% else %}
           <p class="pd-prose">{{ property.district.name }}, {{ property.city.name }}</p>
+        {% endif %}
+        {% if property.nearby_places %}
+          <h3 class="pd-subhead">Nearby</h3>
+          <div class="pd-amenities">
+            {% for place in property.nearby_places %}
+            <div class="pd-amenity">{{ place.name }}{% if place.distance %} &middot; {{ place.distance }}{% endif %}</div>
+            {% endfor %}
+          </div>
         {% endif %}
       </section>
     </div>
@@ -872,6 +949,9 @@
           </a>
         </div>
       </div>
+      {% if property.developer_company.description %}
+      <div class="pd-card"><p class="pd-prose">{{ property.developer_company.description|truncatewords:70 }}</p></div>
+      {% endif %}
       {% endif %}
     </aside>
 
@@ -888,7 +968,7 @@
       {% for item in related_properties %}
       <a class="opl-card" href="{% url 'properties:property_detail' item.slug %}">
         <div class="opl-card__media">
-          <img src="{{ item.cover_image }}" alt="{{ item.title }}" loading="lazy" width="600" height="375">
+          <img src="{{ item.card_image }}" onerror="this.onerror=null;this.src='{% static 'img/property-placeholder.svg' %}'" alt="{{ item.title }}" loading="lazy" width="600" height="375">
           {% if item.property_status %}
             <span class="opl-card__badge">{{ item.property_status.name }}</span>
           {% endif %}
@@ -921,9 +1001,11 @@
             {% endif %}
             {% if item.compare_unit_size_range %}
               <span>{{ item.compare_unit_size_range }}</span>
+            {% else %}
+              <span>Size on request</span>
             {% endif %}
-            {% if item.delivery_date %}
-              <span>Handover {{ item.delivery_date|date:"M Y" }}</span>
+            {% if item.handover_display %}
+              <span>Handover {{ item.handover_display }}</span>
             {% endif %}
           </div>
         </div>

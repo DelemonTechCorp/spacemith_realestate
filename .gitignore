@@ -52,4 +52,9 @@ Thumbs.db
 # ====================
 # Cache
 # ====================
+
 cache/*/migrations/0*.py
+
+cache/
+.cache/
+
