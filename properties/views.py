@@ -2438,4 +2438,427 @@ def shahrukhz(request):
         'canonical': f'{site_url}{request.path}',
         'robots': 'index, follow',
         'og_image': f"{site_url}{static('img/shahrukhz-hero.webp')}",
-    })
+    })
+
+
+# Additional project landing pages (XOPP-compatible)
+def kure(request):
+    return _landing_page(
+        request, slug='dubai-land-residence-complex/dubai/kore-by-imtiaz',
+        source='Kore by Imtiaz Landing Page', url_name='properties:kure',
+        template='kure.html', canonical_path='/properties/kore-by-imtiaz/',
+        fallback_title='Kore by Imtiaz',
+        meta_title='Kore by Imtiaz Dubai | Luxury Residences',
+        meta_description='Discover Kore by Imtiaz in Dubai Land Residence Complex. Register for project details and availability.',
+        map_embed_url='https://www.google.com/maps?q=Dubai+Land+Residence+Complex,+Dubai&output=embed',
+    )
+
+
+def greenwoods(request):
+    return _landing_page(
+        request, slug='dubai-silicon-oasis/dubai/greenwoods-by-aldar',
+        source='Greenwoods by Aldar Landing Page', url_name='properties:greenwoods',
+        template='greenwoods.html', canonical_path='/properties/greenwoods-by-aldar/',
+        fallback_title='Greenwoods by Aldar',
+        meta_title='Greenwoods by Aldar Dubai | Villas & Townhouses',
+        meta_description='Discover Greenwoods by Aldar in Dubai Silicon Oasis. Explore premium homes and register your interest.',
+        map_embed_url='https://www.google.com/maps?q=Dubai+Silicon+Oasis,+Dubai&output=embed',
+    )
+
+
+def palmsprings(request):
+    return _landing_page(
+        request, slug='jebel-ali/dubai/palm-springs-by-nakheel',
+        source='Palm Springs by Nakheel Landing Page', url_name='properties:palmsprings',
+        template='palm_springs.html', canonical_path='/properties/palm-springs-by-nakheel/',
+        fallback_title='Palm Springs by Nakheel',
+        meta_title='Palm Springs by Nakheel Dubai | Luxury Villas',
+        meta_description='Explore Palm Springs by Nakheel in Dubai. Register for project details, floor plans and availability.',
+        map_embed_url='https://www.google.com/maps?q=Jebel+Ali,+Dubai&output=embed',
+    )
+
+
+def artsdistrict(request):
+    return _landing_page(
+        request, slug='al-rowaiyah-first/dubai/the-arts-district-by-binghatti',
+        source='The Arts District by Binghatti Landing Page', url_name='properties:artsdistrict',
+        template='artsdistrict.html', canonical_path='/properties/the-arts-district-by-binghatti/',
+        fallback_title='The Arts District by Binghatti',
+        meta_title='The Arts District by Binghatti | Dubai',
+        meta_description='Discover The Arts District by Binghatti in Dubai. Explore residences and register for project details.',
+        map_embed_url='https://www.google.com/maps?q=Al+Rowaiyah+First,+Dubai&output=embed',
+    )
+
+
+def thegrounds(request):
+    return _landing_page(
+        request, slug='dubai-silicon-oasis/dubai/the-grounds-by-aldar',
+        source='The Grounds by Aldar Landing Page', url_name='properties:thegrounds',
+        template='thegroundsbyaldar.html', canonical_path='/properties/the-grounds-by-aldar/',
+        fallback_title='The Grounds by Aldar',
+        meta_title='The Grounds by Aldar Dubai | Villas & Townhouses',
+        meta_description='Discover The Grounds by Aldar near Dubai Silicon Oasis. Explore premium villas and townhouses.',
+        map_embed_url='https://www.google.com/maps?q=Dubai+Silicon+Oasis,+Dubai&output=embed',
+    )
+
+LUXAPT_META_TITLE = (
+    'Luxury Apartments in UAE | Premium Homes & Penthouses'
+)
+
+LUXAPT_META_DESCRIPTION = (
+    'Explore luxury apartments in UAE, branded residences, '
+    'penthouses and waterfront homes. Get tailored property '
+    'guidance from Spacesmith Real Estate today.'
+)
+
+LUXAPT_EXCERPT = (
+    'Discover luxury apartments, branded residences, waterfront homes '
+    'and penthouses across Dubai, Abu Dhabi and the wider UAE with '
+    'professional property guidance from Spacesmith Real Estate.'
+)
+
+THV_META_TITLE = (
+    'Townhouses and Villas in UAE for Sale | Spacesmith'
+)
+
+THV_META_DESCRIPTION = (
+    'Explore townhouses and villas in UAE, from luxury homes in Dubai '
+    'to off-plan and ready properties in premium communities. '
+    'Find your ideal home with Spacesmith.'
+)
+
+THV_EXCERPT = (
+    'Discover exceptional townhouses and villas across the UAE, including '
+    'luxury residences, waterfront homes, family-friendly communities and '
+    'off-plan developments with flexible payment plans. Explore property '
+    'opportunities suited to your lifestyle and investment objectives.'
+)
+
+LUXAPT_ES_META_TITLE = (
+    'Apartamentos de lujo en los EAU | Viviendas premium y áticos'
+)
+
+LUXAPT_ES_META_DESCRIPTION = (
+    'Explore apartamentos de lujo en los EAU, residencias de marca, '
+    'áticos y viviendas frente al mar. Obtenga hoy asesoramiento '
+    'inmobiliario personalizado de Spacesmith Real Estate.'
+)
+
+LUXAPT_ES_EXCERPT = (
+    'Descubra apartamentos de lujo, residencias de marca, viviendas '
+    'frente al mar y áticos en Dubái, Abu Dabi y el resto de los EAU '
+    'con el asesoramiento inmobiliario profesional de Spacesmith Real Estate.'
+)
+
+LUXAPT_FR_META_TITLE = (
+    'Appartements de luxe aux EAU | Penthouses et résidences'
+)
+
+LUXAPT_FR_META_DESCRIPTION = (
+    'Explorez les appartements de luxe aux EAU, les résidences de marque, '
+    'les penthouses et les logements en bord de mer. '
+    'Bénéficiez dès aujourd’hui de conseils immobiliers personnalisés '
+    'de Spacesmith Real Estate.'
+)
+
+LUXAPT_FR_EXCERPT = (
+    'Découvrez des appartements de luxe, des résidences de marque, '
+    'des logements en bord de mer et des penthouses à Dubaï, '
+    'à Abou Dhabi et dans le reste des EAU, avec les conseils '
+    'immobiliers professionnels de Spacesmith Real Estate.'
+)
+
+LUXAPT_AR_META_TITLE = (
+    'شقق فاخرة في الإمارات | منازل راقية وشقق بنتهاوس'
+)
+
+LUXAPT_AR_META_DESCRIPTION = (
+    'استكشف الشقق الفاخرة في الإمارات والمساكن ذات العلامات التجارية '
+    'وشقق البنتهاوس والمنازل المطلة على الواجهة البحرية. '
+    'احصل اليوم على إرشادات عقارية مخصصة من سبيس سميث العقارية.'
+)
+
+LUXAPT_AR_EXCERPT = (
+    'اكتشف الشقق الفاخرة والمساكن ذات العلامات التجارية '
+    'والمنازل المطلة على الواجهة البحرية وشقق البنتهاوس '
+    'في دبي وأبوظبي وسائر الإمارات، '
+    'مع إرشادات عقارية احترافية من سبيس سميث العقارية.'
+)
+
+THV_ES_SEO_TITLE = (
+    'Casas adosadas y villas en los EAU | Lujo y sobre plano'
+)
+
+# Meta Title
+
+THV_ES_META_TITLE = (
+    'Casas adosadas y villas en venta en los EAU | Spacesmith'
+)
+
+# Meta Description
+
+THV_ES_META_DESCRIPTION = (
+    'Explore casas adosadas y villas en los EAU, desde viviendas '
+    'de lujo en Dubái hasta propiedades sobre plano y listas para '
+    'habitar en comunidades exclusivas. Encuentre su hogar ideal '
+    'con Spacesmith.'
+)
+
+# Primary Keyword
+
+THV_ES_META_KEYWORDS = (
+    'Casas adosadas y villas en los EAU'
+)
+
+# Search Intent
+
+THV_ES_SEARCH_INTENT = (
+    'Transaccional, comercial e informativa'
+)
+
+# Excerpt
+
+THV_ES_EXCERPT = (
+    'Descubra excepcionales casas adosadas y villas en los EAU, '
+    'incluidas residencias de lujo, viviendas frente al agua, '
+    'comunidades familiares y proyectos sobre plano con planes '
+    'de pago flexibles. Explore oportunidades inmobiliarias '
+    'adaptadas a su estilo de vida y objetivos de inversión.'
+)
+
+THV_FR_SEO_TITLE = (
+    'Maisons de ville et villas aux EAU | Luxe et sur plan'
+)
+
+THV_FR_META_TITLE = (
+    'Maisons de ville et villas à vendre aux EAU | Spacesmith'
+)
+
+THV_FR_META_DESCRIPTION = (
+    'Découvrez les maisons de ville et villas aux EAU, '
+    'des résidences de luxe à Dubaï aux biens sur plan et achevés '
+    'dans des communautés haut de gamme. '
+    'Trouvez votre logement idéal avec Spacesmith.'
+)
+
+THV_FR_PRIMARY_KEYWORD = (
+    'Maisons de ville et villas aux EAU'
+)
+
+THV_FR_SEARCH_INTENT = (
+    'Transactionnelle, commerciale et informationnelle'
+)
+
+THV_FR_EXCERPT = (
+    'Découvrez des maisons de ville et villas exceptionnelles aux EAU, '
+    'notamment des résidences de luxe, des logements en bord de mer, '
+    'des communautés adaptées aux familles et des programmes sur plan '
+    'avec des modalités de paiement flexibles. '
+    'Explorez les opportunités immobilières adaptées à votre mode de vie '
+    'et à vos objectifs d’investissement.'
+)
+
+THV_AR_SEO_TITLE = (
+    'التاون هاوس والفلل في الإمارات | منازل فاخرة وعلى المخطط'
+)
+
+THV_AR_META_TITLE = (
+    'تاون هاوس وفلل للبيع في الإمارات | Spacesmith'
+)
+
+THV_AR_META_DESCRIPTION = (
+    'استكشف التاون هاوس والفلل في الإمارات، '
+    'من المنازل الفاخرة في دبي إلى العقارات الجاهزة '
+    'وعلى المخطط في المجمعات الراقية. '
+    'اعثر على منزلك المثالي مع Spacesmith.'
+)
+
+THV_AR_PRIMARY_KEYWORD = (
+    'التاون هاوس والفلل في الإمارات العربية المتحدة'
+)
+
+THV_AR_SEARCH_INTENT = (
+    'إتمام المعاملات، والبحث التجاري والمعلوماتي'
+)
+
+THV_AR_EXCERPT = (
+    'اكتشف منازل تاون هاوس وفللاً استثنائية في أنحاء الإمارات، '
+    'بما فيها المساكن الفاخرة والمنازل المطلة على الواجهات المائية '
+    'والمجمعات المناسبة للعائلات والمشاريع على المخطط '
+    'ذات خطط الدفع المرنة. '
+    'استكشف الفرص العقارية التي تناسب نمط حياتك وأهدافك الاستثمارية.'
+)
+
+
+
+# Category landing pages - XOPP-compatible enquiry handling
+
+def _category_landing_page(
+    request, *, url_name, source, page_title, template,
+    meta_title, meta_description, lang_code="en",
+    canonical_languages=None, og_image=None, extra_context=None
+):
+    from django.shortcuts import redirect
+
+    form = PropertyEnquiryForm()
+    if request.method == "POST":
+        form = PropertyEnquiryForm(request.POST)
+        if form.is_valid():
+            if _save_enquiry(request, form, None, source, page_title):
+                return redirect(f"{reverse(url_name)}#enquiry")
+
+    canonical = f"{SITE_URL}{reverse(url_name)}"
+    seo_report = _audit_seo(Obj(pk=0, title=page_title), meta_title, meta_description)
+
+    context = {
+        "property": None,
+        "enquiry_form": form,
+        "meta_title": meta_title,
+        "meta_description": meta_description,
+        "seo_title": meta_title,
+        "canonical": canonical,
+        "robots": "index, follow",
+        "og_type": "website",
+        "og_image": f"{SITE_URL}{og_image}" if og_image else "",
+        "lang_code": lang_code,
+        "seo_report": seo_report if settings.DEBUG else None,
+    }
+    for code, path in (canonical_languages or {}).items():
+        context[f"canonical_{code}"] = f"{SITE_URL}{path}"
+    if extra_context:
+        context.update(extra_context)
+
+    return render(request, template, context)
+
+
+def luxury_apartments_uae(request):
+    return _category_landing_page(
+        request, url_name="properties:luxury_apartments_uae",
+        source="Luxury Apartments UAE Landing Page",
+        page_title="Luxury Apartments in UAE",
+        template="laxuaryapartmentsuae.html",
+        meta_title=LUXAPT_META_TITLE, meta_description=LUXAPT_META_DESCRIPTION,
+        og_image="/static/img/luxury-apartments-hero.webp",
+        extra_context={"excerpt": LUXAPT_EXCERPT},
+    )
+
+
+def townhouses_villas_uae(request):
+    return _category_landing_page(
+        request, url_name="properties:townhouses_villas_uae",
+        source="Townhouses and Villas UAE Landing Page",
+        page_title="Townhouses and Villas in UAE",
+        template="townhouses_villas_uae.html",
+        meta_title=THV_META_TITLE, meta_description=THV_META_DESCRIPTION,
+        og_image="/static/img/townvillaheroimg.webp",
+        extra_context={"excerpt": THV_EXCERPT},
+    )
+
+
+def luxury_apartments_uae_es(request):
+    return _category_landing_page(
+        request, url_name="properties:luxury_apartments_uae_es",
+        source="Luxury Apartments UAE Spanish Landing Page",
+        page_title="Apartamentos de lujo en los EAU",
+        template="laxuaryapartmentsuae_spanish.html",
+        meta_title=LUXAPT_ES_META_TITLE, meta_description=LUXAPT_ES_META_DESCRIPTION,
+        lang_code="es", canonical_languages={"en": "/luxury-apartments-uae/"},
+        og_image="/static/img/luxuaryhero.webp",
+        extra_context={"excerpt": LUXAPT_ES_EXCERPT},
+    )
+
+
+def luxury_apartments_uae_fr(request):
+    return _category_landing_page(
+        request, url_name="properties:luxury_apartments_uae_fr",
+        source="Luxury Apartments UAE French Landing Page",
+        page_title="Appartements de luxe aux Émirats",
+        template="laxuaryapartmentsuae_french.html",
+        meta_title=LUXAPT_FR_META_TITLE, meta_description=LUXAPT_FR_META_DESCRIPTION,
+        lang_code="fr", canonical_languages={
+            "en": "/luxury-apartments-uae/",
+            "es": "/es/luxury-apartments-uae/",
+        },
+        og_image="/static/img/luxuaryhero.webp",
+        extra_context={"excerpt": LUXAPT_FR_EXCERPT, "og_locale": "fr_FR"},
+    )
+
+
+def luxury_apartments_uae_ar(request):
+    return _category_landing_page(
+        request, url_name="properties:luxury_apartments_uae_ar",
+        source="Luxury Apartments UAE Arabic Landing Page",
+        page_title="شقق فاخرة في الإمارات",
+        template="laxuaryapartmentsuae_arabic.html",
+        meta_title=LUXAPT_AR_META_TITLE, meta_description=LUXAPT_AR_META_DESCRIPTION,
+        lang_code="ar", canonical_languages={
+            "en": "/luxury-apartments-uae/",
+            "es": "/es/luxury-apartments-uae/",
+            "fr": "/fr/luxury-apartments-uae/",
+        },
+        og_image="/static/img/luxuaryhero.webp",
+        extra_context={"excerpt": LUXAPT_AR_EXCERPT, "og_locale": "ar_AE"},
+    )
+
+
+def townhouses_villas_uae_es(request):
+    return _category_landing_page(
+        request, url_name="properties:townhouses_villas_uae_es",
+        source="Townhouses and Villas UAE Spanish Landing Page",
+        page_title="Casas adosadas y villas en los EAU",
+        template="townhouses_villas_uae_spanish.html",
+        meta_title=THV_ES_META_TITLE, meta_description=THV_ES_META_DESCRIPTION,
+        lang_code="es", canonical_languages={"en": "/townhouses-and-villas-in-uae/"},
+        og_image="/static/img/townvillaheroimg.webp",
+        extra_context={
+            "seo_title": THV_ES_SEO_TITLE,
+            "meta_keywords": THV_ES_META_KEYWORDS,
+            "search_intent": THV_ES_SEARCH_INTENT,
+            "excerpt": THV_ES_EXCERPT,
+        },
+    )
+
+
+def townhouses_villas_uae_fr(request):
+    return _category_landing_page(
+        request, url_name="properties:townhouses_villas_uae_fr",
+        source="Townhouses and Villas UAE French Landing Page",
+        page_title="Maisons de ville et villas aux EAU",
+        template="townhouses_villas_uae_french.html",
+        meta_title=THV_FR_META_TITLE, meta_description=THV_FR_META_DESCRIPTION,
+        lang_code="fr", canonical_languages={
+            "en": "/townhouses-and-villas-in-uae/",
+            "es": "/es/townhouses-and-villas-in-uae/",
+        },
+        og_image="/static/img/townvillaheroimg.webp",
+        extra_context={
+            "seo_title": THV_FR_SEO_TITLE,
+            "primary_keyword": THV_FR_PRIMARY_KEYWORD,
+            "search_intent": THV_FR_SEARCH_INTENT,
+            "excerpt": THV_FR_EXCERPT,
+            "og_locale": "fr_FR",
+        },
+    )
+
+
+def townhouses_villas_uae_ar(request):
+    return _category_landing_page(
+        request, url_name="properties:townhouses_villas_uae_ar",
+        source="Townhouses and Villas UAE Arabic Landing Page",
+        page_title="التاون هاوس والفلل في الإمارات",
+        template="townhouses_villas_uae_arabic.html",
+        meta_title=THV_AR_META_TITLE, meta_description=THV_AR_META_DESCRIPTION,
+        lang_code="ar", canonical_languages={
+            "en": "/townhouses-and-villas-in-uae/",
+            "es": "/es/townhouses-and-villas-in-uae/",
+            "fr": "/fr/townhouses-and-villas-in-uae/",
+        },
+        og_image="/static/img/townvillaheroimg.webp",
+        extra_context={
+            "seo_title": THV_AR_SEO_TITLE,
+            "primary_keyword": THV_AR_PRIMARY_KEYWORD,
+            "search_intent": THV_AR_SEARCH_INTENT,
+            "excerpt": THV_AR_EXCERPT,
+            "og_locale": "ar_AE",
+        },
+    )

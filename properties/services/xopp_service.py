@@ -24,6 +24,7 @@ Warm or refresh by hand (or from cron):
 import calendar
 import logging
 import re
+import threading
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -53,6 +54,8 @@ XOPP_ORIGIN = f"{_base.scheme}://{_base.netloc}"   # for relative image paths
 
 XOPP_PROPERTIES_CACHE_KEY = "spacesmith_xopp_all_properties"
 XOPP_PROPERTIES_STALE_CACHE_KEY = "spacesmith_xopp_all_properties_stale"
+XOPP_REFRESH_LOCK_KEY = "spacesmith_xopp_refreshing"
+XOPP_REFRESH_LOCK_TIMEOUT = 60 * 10   # also the wait before retrying a failed refresh
 XOPP_DEVELOPERS_CACHE_KEY = "spacesmith_xopp_all_developers"
 XOPP_AREAS_CACHE_KEY = "spacesmith_xopp_all_areas"
 
@@ -969,6 +972,13 @@ class XOPPService:
             if properties is not None:
                 return properties
 
+            # Expired: the download takes a minute or two, so show the last
+            # good copy now and replace it in the background.
+            stale = cache.get(XOPP_PROPERTIES_STALE_CACHE_KEY)
+            if stale:
+                self._refresh_in_background()
+                return stale
+
         try:
             properties = self.fetch_all_properties()
         except XOPPAPIError:
@@ -981,6 +991,21 @@ class XOPPService:
 
         self._store_properties(properties)
         return properties
+
+    def _refresh_in_background(self):
+        # add() succeeds for one caller only, so XOPP gets one download, not one per visitor
+        if not cache.add(XOPP_REFRESH_LOCK_KEY, 1, XOPP_REFRESH_LOCK_TIMEOUT):
+            return
+
+        def run():
+            try:
+                self.refresh_properties_cache()
+            except Exception:
+                logger.exception("Background XOPP refresh failed; still serving the last copy.")
+            else:
+                cache.delete(XOPP_REFRESH_LOCK_KEY)
+
+        threading.Thread(target=run, name="xopp-refresh", daemon=True).start()
 
     def refresh_properties_cache(self):
         properties = self.fetch_all_properties()

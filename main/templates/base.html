@@ -1,7 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ lang_code|default:'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,8 +11,7 @@
   {% block preload %}{% endblock %}
 
   <!-- ================= SEO ================= -->
-  <title>{% block title %}{{ meta_title|default:"Spacesmith Real Estate | We Find Your Space" }}{% endblock %}</title>
-
+<title>{% block title %}{% if seo_title %}{{ seo_title }}{% elif meta_title %}{{ meta_title }}{% else %}Spacesmith Real Estate | We Find Your Space{% endif %}{% endblock %}</title>
   <meta name="description"
     content="{% block meta_description %}{{ meta_description|default:'Spacesmith Real Estate is a Dubai-based consultancy for residential and commercial property sales, leasing, portfolio management and investment advisory across the UAE.' }}{% endblock %}">
   <meta name="keywords"
@@ -27,6 +25,11 @@
   <meta name="publisher" content="Spacesmith Real Estate LLC">
 
   <link rel="canonical" href="{% block canonical %}{{ canonical|default:'https://spacesmith.ae/' }}{% endblock %}">
+  {% if canonical_en and lang_code == 'es' %}
+<link rel="alternate" hreflang="en" href="{{ canonical_en }}">
+<link rel="alternate" hreflang="es" href="{{ canonical }}">
+<link rel="alternate" hreflang="x-default" href="{{ canonical_en }}">
+{% endif %}
   {% if rel_prev %}
   <link rel="prev" href="{{ rel_prev }}">{% endif %}
   {% if rel_next %}
@@ -35,7 +38,7 @@
   <!-- Open Graph -->
   <meta property="og:type" content="{{ og_type|default:'website' }}">
   <meta property="og:site_name" content="Spacesmith Real Estate">
-  <meta property="og:locale" content="en_AE">
+  <meta property="og:locale" content="{{ og_locale|default:'en_AE' }}">
   <meta property="og:title" content="{{ meta_title|default:'Spacesmith Real Estate | We Find Your Space' }}">
   <meta property="og:description"
     content="{{ meta_description|default:'Residential and commercial property sales, leasing and investment advisory across Dubai and the UAE.' }}">
@@ -53,10 +56,13 @@
   <meta name="twitter:image"
     content="{% if og_image %}{{ og_image }}{% else %}{% static 'img/og-default.jpg' %}{% endif %}">
 
-  <!-- Favicons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/logo-ss.webp' %}">
-  <link rel="apple-touch-icon" href="{% static 'img/logo-ss.webp' %}">
 
+      <!-- Favicons -->
+    <link rel="icon" type="image/png"
+          href="{% static 'img/logo-ss-800.png' %}">
+
+    <link rel="apple-touch-icon"
+          href="{% static 'img/logo-ss-800.png' %}">
   <!-- Structured data -->
   {% block schema %}
   <script type="application/ld+json">
@@ -67,8 +73,8 @@
     "name": "Spacesmith Real Estate LLC",
     "alternateName": "Spacesmith",
     "url": "https://spacesmith.ae/",
-    "logo": "{% static 'img/logo-ss.webp' %}",
-    "image": "{% static 'img/logo-ss.webp' %}",
+    "logo": "{% static 'img/logo-ss-800.webp' %}",
+    "image": "{% static 'img/logo-ss-800.webp' %}",
     "slogan": "We Find Your Space",
     "description": "Spacesmith Real Estate LLC is a Dubai-based real estate consultancy specializing in residential and commercial property sales, leasing, portfolio management and investment advisory across the UAE.",
     "telephone": "+971556399212",
@@ -119,11 +125,33 @@
   <!-- End Google Tag Manager -->
 
   <!-- ================= FONTS ================= -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+    rel="stylesheet"> -->
+
+    
+<!-- Google Fonts connections -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- Load fonts without blocking initial rendering -->
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+  media="print"
+  onload="this.media='all'">
+
+<noscript>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+</noscript>
+
+
+
+
 
   <style>
     /* =====================================================================
@@ -1077,7 +1105,7 @@
   <!-- PAGE LOADER -->
   <div id="page-loader" class="page-loader">
     <div class="page-loader__inner">
-      <img src="{% static 'img/logo-ss.webp' %}" alt="Spacesmith Real Estate" class="page-loader__logo">
+      <img src="{% static 'img/logo-ss-800.webp' %}" alt="Spacesmith Real Estate" class="page-loader__logo">
       <span class="page-loader__ring" aria-hidden="true"></span>
     </div>
   </div>

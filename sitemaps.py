@@ -51,8 +51,24 @@ class StaticPagesSitemap(Sitemap):
             {'path': '/properties/seefa-by-alef-sharjah/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/binghatti-starfall-al-jaddaf/', 'priority': 0.9, 'changefreq': 'weekly'},
             {'path': '/properties/shahrukhz-residences/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/kore-by-imtiaz/', 'priority': 0.9, 'changefreq': 'weekly'},
+            # {'path': '/properties/greenwoods-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/palm-springs-by-nakheel/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/the-arts-district-by-binghatti/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/the-grounds-by-aldar/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/es/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/fr/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/ar/townhouses-and-villas-in-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/es/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/fr/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
+            {'path': '/properties/ar/luxury-apartments-uae/', 'priority': 0.9, 'changefreq': 'weekly'},
             
             
+            
+
+
              
         ]
     
@@ -60,8 +76,15 @@ class StaticPagesSitemap(Sitemap):
         # Return path only — Django prepends domain automatically
         return item['path']
     
+    # def lastmod(self, item):
+    #     return timezone.now()
+    # ⬇️ WITH this
     def lastmod(self, item):
-        return timezone.now()
+        if item['path'] == '/insights/':
+            latest = BlogPost.objects.filter(is_published=True).order_by('-updated_at').first()
+            return latest.updated_at if latest else None
+        return None  # omit lastmod rather than fake it
+
     
     def changefreq(self, item):
         return item['changefreq']
@@ -206,7 +229,7 @@ class AreasSitemap(Sitemap):
 class BlogSitemap(Sitemap):
     """Published blog posts."""
     
-    changefreq = 'weekly'
+    changefreq = 'daily'   # was 'weekly'
     priority = 0.7
     
     def items(self):

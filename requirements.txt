@@ -5,7 +5,9 @@ Django==5.2.16
 django-ckeditor-5==0.2.20
 idna==3.18
 nh3==0.3.6
+openai==3.68.0
 pillow==12.3.0
+pytrends==4.9.2
 python-decouple==3.8
 requests==2.34.2
 sqlparse==0.5.5

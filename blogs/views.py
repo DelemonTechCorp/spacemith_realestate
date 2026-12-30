@@ -187,8 +187,11 @@ def blog_list(request, page=1):
 #  Blog detail
 # ─────────────────────────────────────────────────────────────
 def blog_detail(request, slug):
+    now = timezone.now()
     post = get_object_or_404(
-        BlogPost.objects.select_related('author').filter(is_published=True),
+        # publish_date__lte: a scheduled post stays hidden until its time
+        BlogPost.objects.select_related('author').filter(is_published=True,
+                                                         publish_date__lte=now),
         slug=slug
     )
 
@@ -198,7 +201,8 @@ def blog_detail(request, slug):
 
     next_post = (
         BlogPost.objects
-        .filter(is_published=True, publish_date__gt=post.publish_date)
+        .filter(is_published=True, publish_date__gt=post.publish_date,
+                publish_date__lte=now)
         .order_by('publish_date')
         .first()
     )
